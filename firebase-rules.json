@@ -1,0 +1,12 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "bookings": { ".read": true, "$id": { ".write": "auth != null || !data.exists()" } },
+    "details":  { ".read": "auth != null", "$id": { ".write": "auth != null || !data.exists()" } },
+    "closed":   { ".read": true, ".write": "auth != null" },
+    "gallery":  { ".read": true, ".write": "auth != null" },
+    "thumbs":   { ".read": true, ".write": "auth != null" },
+    "photos":   { ".read": true, ".write": "auth != null" }
+  }
+}

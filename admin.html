@@ -22,7 +22,9 @@
 .rows{display:grid;gap:.6rem}.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.9rem;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:18px;padding:.8rem 1rem}.row.old{opacity:.55}
 .when b{font:400 1.5rem var(--disp);display:block}.when small{color:var(--mut)}.who{display:grid;min-width:0}.who span,.who small{color:var(--mut);overflow-wrap:anywhere}
 .act{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end}.act .btn{padding:.4rem .8rem;min-width:44px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.grid2 .btn{grid-column:1/-1}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.grid2 .full{grid-column:1/-1}.gadm{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.6rem}.gadm figure{position:relative;background:var(--s2);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid}.gadm img{width:100%;aspect-ratio:4/5;object-fit:cover}.gadm figure.sel{border-color:var(--ac)}.gck{position:absolute;top:.4rem;inset-inline-start:.4rem;z-index:2;background:rgba(13,15,18,.8);border-radius:10px;width:44px;height:44px;display:grid;place-items:center}.gck input{width:22px;height:22px;accent-color:var(--ac)}.gadm .btn.ed{inset-inline-end:auto;inset-inline-start:.4rem;top:auto;bottom:.4rem}progress{width:100%;height:10px;accent-color:var(--ac)}
+.gadm figcaption{padding:.5rem .7rem;display:grid;font-size:.85rem}.gadm small{color:var(--mut)}.gadm .btn{position:absolute;top:.4rem;inset-inline-end:.4rem;min-width:44px;background:rgba(13,15,18,.8)}
+.grid2 .btn{grid-column:1/-1}
 .chips{display:flex;gap:.5rem;flex-wrap:wrap}.chip{font:600 .85rem var(--body);color:var(--tx);background:var(--s2);border:1px solid var(--line);border-radius:99px;padding:.5rem .9rem;cursor:pointer;min-height:44px}
 .note{background:rgba(255,122,26,.1);border:1px solid rgba(255,122,26,.4);border-radius:16px;padding:.8rem 1rem;margin-bottom:1rem;color:var(--ac2);font-size:.92rem}
 @media(max-width:560px){.row{grid-template-columns:auto minmax(0,1fr)}.act{grid-column:1/-1;justify-content:flex-start}.grid2{grid-template-columns:minmax(0,1fr)}.stats b{font-size:1.5rem}}
@@ -31,6 +33,7 @@
 <body>
 <div class="adm" id="app"></div>
 <script src="js/config.js"></script>
+<script src="js/gstore.js"></script>
 <script src="js/admin.js"></script>
 </body>
 </html>

@@ -35,3 +35,20 @@ Open `/admin.html`. The first visit asks you to create a PIN (stored hashed on t
 - Without `DATABASE_URL` everything is demo-only in one browser.
 - With Firebase: public slots go to `/bookings`, customer name/phone go to `/details`, closed days to `/closed`. Set rules so `/bookings` and `/closed` are publicly readable, `/details` is readable/writable only with auth, and `/bookings`+`/details` deletes need auth. Paste your Firebase auth token in the admin Settings box. The PIN is only a convenience lock in the browser; real protection comes from the database rules.
 - The team, FAQ and payment texts are samples: edit them in `js/translations.js`.
+
+## Style gallery (hundreds of photos)
+
+In `admin.html` > "گالێریا ستایلان" select **many photos at once** (200, 300, 500+). Each photo is resized in the browser into a small thumbnail (480px) and a large photo (1280px). The public site only downloads the small thumbnails of photos that scroll into view, and the large photo only when a visitor taps it, so the page stays fast even with 500+ photos. You can edit name/price (✎), select several photos and delete them, or delete all. Deleting removes the info, thumbnail and large photo from the database completely, so nothing is left using space.
+
+### Required for GitHub Pages: Firebase (free Spark plan)
+
+GitHub Pages is static hosting, so shared photos and bookings need a database. Without `DATABASE_URL` everything stays only in the browser of the person who added it (visitors will see nothing).
+
+1. Go to console.firebase.google.com, create a project, add a **Web app** and copy its **apiKey**.
+2. Build > **Realtime Database** > Create database. Copy its URL.
+3. Build > **Authentication** > Sign-in method > enable **Email/Password**, then add one user (the owner's email and a strong password).
+4. Realtime Database > **Rules**: paste the contents of `firebase-rules.json` and Publish.
+5. In `js/config.js` set `DATABASE_URL` (no trailing slash needed) and `FIREBASE_API_KEY`.
+6. Push to GitHub. `admin.html` now asks for the owner's email and password; only that account can upload, edit or delete.
+
+Capacity: the free plan has 1 GB storage and 10 GB/month downloads. A typical phone photo becomes about 100-200 KB, so 500 photos is roughly 75 MB. Never share the owner's password; the Firebase apiKey itself is safe to publish.

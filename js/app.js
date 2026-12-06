@@ -5,15 +5,10 @@ const KU_DAYS = ["یەک", "دوو", "سێ", "چار", "پێنج", "ئینی", "
 const SERVICES = [["s1",25],["s2",30],["s3",18],["s4",30],["s5",18]];
 const BARBERS = ["Marco","Lukas","Aram"];
 
-// Add your Firebase Realtime Database URL to enable shared bookings.
-// Keep the trailing slash optional. Empty means local demo mode (this browser only).
-const CONFIG = {
-  DATABASE_URL: "",
-  WHATSAPP: "9647508863907"
-};
+// CONFIG is defined in js/config.js (shared with admin.html)
 
 const $ = id => document.getElementById(id);
-const state = { lang: "ku", active: 0, selected: new Set(), booked: [], date: null, time: null };
+const state = { closed: [], lang: "ku", active: 0, selected: new Set(), booked: [], date: null, time: null };
 const t = key => (T[state.lang] && T[state.lang][key]) || T.en[key] || key;
 const dbBase = () => CONFIG.DATABASE_URL.replace(/\/+$/, "");
 const message = $("msg");
@@ -88,6 +83,7 @@ function setLanguage(language) {
     button.setAttribute("aria-pressed", String(active));
   });
 
+  $("wafab").setAttribute("aria-label", t("wa_float"));
   const ticker = SERVICES.map(([key]) =>
     `<span>${escapeHtml(t(key))}</span><i aria-hidden="true">✦</i>`).join("");
   $("track").innerHTML = ticker.repeat(4);
@@ -102,8 +98,9 @@ document.querySelectorAll(".lang button").forEach(button =>
 function iso(date) {
   return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
 }
+const isClosedDay = dateString => state.closed.includes(dateString);
 function times(dateString) {
-  if (!dateString) return [];
+  if (!dateString || isClosedDay(dateString)) return [];
   const weekday = new Date(`${dateString}T00:00:00`).getDay();
   if (weekday === 0) return [];
   const closingHour = weekday === 6 ? 17 : 19;
@@ -137,29 +134,41 @@ async function loadBookings() {
   if (!CONFIG.DATABASE_URL) {
     try {
       state.booked = JSON.parse(localStorage.getItem("barber-bookings") || "[]");
+      state.closed = JSON.parse(localStorage.getItem("barber-closed") || "[]");
     } catch (_) {
       state.booked = [];
+      state.closed = [];
     }
     return;
   }
+  try {
+    const c = await (await fetch(`${dbBase()}/closed.json`, {cache:"no-store"})).json();
+    state.closed = Array.isArray(c) ? c : [];
+  } catch (_) {}
   const response = await fetch(`${dbBase()}/bookings.json`, {cache:"no-store"});
   if (!response.ok) throw new Error(`Booking data could not be loaded (${response.status}).`);
   const data = await response.json();
   state.booked = data ? Object.values(data) : [];
 }
 
+// Public slot data (date/time/barber) goes to /bookings; customer details go to
+// /details/<id>, which your database rules should make readable by the admin only.
 async function saveBooking(booking) {
+  const {date, time, barber, ...info} = booking;
   if (!CONFIG.DATABASE_URL) {
-    state.booked.push(booking);
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    state.booked.push({id, ...booking});
     localStorage.setItem("barber-bookings", JSON.stringify(state.booked));
     return;
   }
   const response = await fetch(`${dbBase()}/bookings.json`, {
     method: "POST",
     headers: {"Content-Type":"application/json"},
-    body: JSON.stringify(booking)
+    body: JSON.stringify({date, time, barber})
   });
   if (!response.ok) throw new Error(`Booking could not be saved (${response.status}).`);
+  const {name: id} = await response.json();
+  fetch(`${dbBase()}/details/${id}.json`, {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(info)}).catch(() => {});
   await loadBookings();
 }
 
@@ -183,7 +192,7 @@ function renderSchedule() {
   daysBox.innerHTML = dates.map(date => {
     const dateString = iso(date);
     const count = freeCount(dateString);
-    const closed = date.getDay() === 0;
+    const closed = date.getDay() === 0 || isClosedDay(dateString);
     const weekday = state.lang === "ku"
       ? KU_DAYS[date.getDay()]
       : date.toLocaleDateString(state.lang === "de" ? "de-DE" : "en-US", {weekday:"short"});
@@ -297,7 +306,11 @@ $("order").addEventListener("submit", async event => {
   }
 
   try {
-    await saveBooking({date:state.date,time:state.time,barber:selectedBarber});
+    await saveBooking({
+      date:state.date, time:state.time, barber:selectedBarber, name, phone,
+      services:[...state.selected].sort((a,b)=>a-b).map(i=>t(SERVICES[i][0])).join(", "),
+      total:[...state.selected].reduce((s,i)=>s+SERVICES[i][1],0), created:new Date().toISOString()
+    });
     const confirmation = t("ok")
       .replace("{n}", name).replace("{d}", state.date).replace("{t}", state.time);
     const whatsappUrl = `https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(bookingSummary(form, selectedBarber))}`;
@@ -330,6 +343,7 @@ $("wa").addEventListener("click", () => {
   openWhatsApp(bookingSummary(form, form.elements.barber.value === "Any" ? t("any") : form.elements.barber.value));
 });
 
+$("wafab").href = `https://wa.me/${CONFIG.WHATSAPP}`;
 $("year").textContent = new Date().getFullYear();
 setLanguage(state.lang);
 

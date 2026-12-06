@@ -29,6 +29,14 @@ function escapeHtml(value) {
   })[ch]);
 }
 
+function renderDisplay() {
+  const [key, price] = SERVICES[state.active];
+  $("dn").textContent = String(state.active + 1).padStart(2, "0");
+  $("dt").textContent = t(key);
+  $("dd").textContent = t(key + "d");
+  $("dp").textContent = `€${price}`;
+}
+
 function renderPicker() {
   $("list").innerHTML = SERVICES.map(([key, price], index) => `
     <li><button type="button" data-index="${index}"
@@ -38,11 +46,7 @@ function renderPicker() {
       <strong>${escapeHtml(t(key))}</strong><em>€${price}</em>
     </button></li>`).join("");
 
-  const [key, price] = SERVICES[state.active];
-  $("dn").textContent = String(state.active + 1).padStart(2, "0");
-  $("dt").textContent = t(key);
-  $("dd").textContent = t(key + "d");
-  $("dp").textContent = `€${price}`;
+  renderDisplay();
 
   const chosen = [...state.selected].sort((a,b) => a-b);
   $("items").innerHTML = chosen.length
@@ -65,11 +69,7 @@ $("list").addEventListener("pointerover", event => {
   const button = event.target.closest("button[data-index]");
   if (!button) return;
   state.active = Number(button.dataset.index);
-  const [key, price] = SERVICES[state.active];
-  $("dn").textContent = String(state.active + 1).padStart(2, "0");
-  $("dt").textContent = t(key);
-  $("dd").textContent = t(key + "d");
-  $("dp").textContent = `€${price}`;
+  renderDisplay();
 });
 
 function setLanguage(language) {
@@ -178,7 +178,9 @@ function renderSchedule() {
     state.date = iso(firstAvailable || dates[0]);
   }
 
-  $("days").innerHTML = dates.map(date => {
+  const daysBox = $("days");
+  const keepScroll = daysBox.scrollLeft;
+  daysBox.innerHTML = dates.map(date => {
     const dateString = iso(date);
     const count = freeCount(dateString);
     const closed = date.getDay() === 0;
@@ -193,6 +195,7 @@ function renderSchedule() {
       <small>${closed ? escapeHtml(t("closed")) : `${count} ${escapeHtml(t("free"))}`}</small>
     </button>`;
   }).join("");
+  daysBox.scrollLeft = keepScroll;
 
   if (state.time && (isBusy(state.date,state.time) || isPast(state.date,state.time))) {
     state.time = null;
@@ -229,6 +232,9 @@ function bookingSummary(form, barberName) {
     .map(index => t(SERVICES[index][0])).join(", ");
   return `${t("wa")}: ${serviceNames} | ${state.date} ${state.time} | ${barberName} | ${form.elements.name.value.trim()} | ${form.elements.phone.value.trim()}`;
 }
+function hasChoice() {
+  return state.selected.size > 0 && Boolean(state.date) && Boolean(state.time);
+}
 function openWhatsApp(text) {
   const url = `https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(text)}`;
   window.open(url, "_blank", "noopener,noreferrer");
@@ -251,16 +257,27 @@ $("order").addEventListener("submit", async event => {
     return;
   }
 
+  // Open a blank tab synchronously (before any await) so mobile browsers
+  // do not block WhatsApp after the asynchronous database calls.
+  const whatsappTab = window.open("about:blank", "_blank");
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  const closeTab = () => { try { if (whatsappTab) whatsappTab.close(); } catch (_) {} };
+
   try {
     await loadBookings();
   } catch (error) {
     console.error(error);
+    closeTab();
+    submitButton.disabled = false;
     message.className = "msg err";
     message.textContent = t("save_error") || "Could not check availability. Please try again.";
     return;
   }
 
   if (isBusy(state.date,state.time) || isPast(state.date,state.time)) {
+    closeTab();
+    submitButton.disabled = false;
     message.className = "msg err";
     message.textContent = t("taken");
     renderSchedule();
@@ -271,21 +288,21 @@ $("order").addEventListener("submit", async event => {
     ? availableBarber(state.date,state.time)
     : form.elements.barber.value;
   if (!selectedBarber) {
+    closeTab();
+    submitButton.disabled = false;
     message.className = "msg err";
     message.textContent = t("taken");
     renderSchedule();
     return;
   }
 
-  // Open a blank tab synchronously so mobile browsers do not block WhatsApp
-  // after the asynchronous database save.
-  const whatsappTab = window.open("about:blank", "_blank");
   try {
     await saveBooking({date:state.date,time:state.time,barber:selectedBarber});
     const confirmation = t("ok")
       .replace("{n}", name).replace("{d}", state.date).replace("{t}", state.time);
     const whatsappUrl = `https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(bookingSummary(form, selectedBarber))}`;
     if (whatsappTab) whatsappTab.location.href = whatsappUrl;
+    else window.location.href = whatsappUrl; // popup blocked: open in this tab
     message.className = "msg ok";
     message.textContent = confirmation;
     state.selected.clear();
@@ -294,21 +311,26 @@ $("order").addEventListener("submit", async event => {
     renderPicker();
     renderSchedule();
   } catch (error) {
-    if (whatsappTab) whatsappTab.close();
+    closeTab();
     console.error(error);
     message.className = "msg err";
     message.textContent = t("save_error") || "Your booking could not be saved. Please try again.";
+  } finally {
+    submitButton.disabled = false;
   }
 });
 
 $("wa").addEventListener("click", () => {
   const form = $("order");
-  openWhatsApp(bookingSummary(form, form.elements.barber.value));
+  if (!hasChoice()) {
+    message.className = "msg err";
+    message.textContent = t("err");
+    return;
+  }
+  openWhatsApp(bookingSummary(form, form.elements.barber.value === "Any" ? t("any") : form.elements.barber.value));
 });
 
 $("year").textContent = new Date().getFullYear();
-renderPicker();
-renderSchedule();
 setLanguage(state.lang);
 
 // Fetch existing reservations immediately; never wait for the 30-second refresh.

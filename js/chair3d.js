@@ -53,9 +53,13 @@
   window.addEventListener("resize",size,{passive:true});
   size();
   const clock=new THREE.Clock();
+  let onScreen=true;
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(entries=>{onScreen=entries[0].isIntersecting;}).observe(c);
+  }
   function loop(){
     frame=requestAnimationFrame(loop);
-    if(document.hidden)return;
+    if(document.hidden||!onScreen)return;
     const elapsed=still?0:clock.getElapsedTime();
     sx+=(mx-sx)*.05;
     chair.rotation.y=-.5+Math.sin(elapsed*.55)*.6+sx*.7;
@@ -63,5 +67,6 @@
     size();R.render(S,cam);
   }
   loop();
-  document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelAnimationFrame(frame);else loop();});
+  document.addEventListener("visibilitychange",()=>{cancelAnimationFrame(frame);if(!document.hidden)loop();});
+  c.addEventListener("webglcontextlost",e=>{e.preventDefault();cancelAnimationFrame(frame);c.hidden=true;});
 })();

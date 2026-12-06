@@ -23,7 +23,7 @@
 <header class="nav">
   <a class="logo" href="#home">✂ BARBER</a>
   <nav class="links"><a href="#services" data-i18n="nav_services">Services</a><a href="#story" data-i18n="nav_story">Story</a><a href="#visit" data-i18n="nav_visit">Visit</a></nav>
-  <div class="lang" aria-label="Language">
+  <div class="lang" role="group" aria-label="Language">
     <button type="button" data-lang="en" aria-label="English">EN</button>
     <button type="button" data-lang="de" aria-label="Deutsch">DE</button>
     <button type="button" data-lang="ku" aria-label="کوردی">کوردی</button>
@@ -52,7 +52,7 @@
 <!-- ٤) خزمەت و جهـ گرتن: لیستا خزمەتان + فۆرما داخوازیێ (دەلاک، ڕێکەفت، دەم، ناڤ، مۆبایل) -->
 <section class="section" id="services">
   <h2 class="h" data-i18n="serv_title">Build your visit</h2>
-  <p class="hint" data-i18n="serv_hint">Tap the services you want. They are added to your order on the right.</p>
+  <p class="hint" data-i18n="serv_hint">Tap the services you want. They are added to your order.</p>
   <div class="picker">
     <!-- کارتێ نیشاندانا خزمەتێ (تنێ ل کۆمپیوتەر) -->
     <aside class="disp" id="disp" aria-live="polite"><small id="dn"></small><h3 id="dt"></h3><p id="dd"></p><b id="dp"></b></aside>
@@ -93,14 +93,14 @@
     <h2 class="h" data-i18n="visit_title">Visit us</h2>
     <div class="vgrid">
       <div><h3 data-i18n="addr">Address</h3><p>Musterstraße 12<br>10115 Berlin</p></div>
-      <div><h3 data-i18n="hours">Opening hours</h3><p><span data-i18n="d1">Mon – Fri</span> 09:00–19:00<br><span data-i18n="d2">Saturday</span> 09:00–17:00<br><span data-i18n="d3">Sunday</span> <span data-i18n="closed">Closed</span></p></div>
+      <div><h3 data-i18n="hours">Opening hours</h3><p><span data-i18n="d1">Mon – Fri</span> <span class="ltr">09:00–19:00</span><br><span data-i18n="d2">Saturday</span> <span class="ltr">09:00–17:00</span><br><span data-i18n="d3">Sunday</span> <span data-i18n="closed">Closed</span></p></div>
       <div><h3 data-i18n="contact">Contact</h3><a class="phone" href="tel:+9647508863907">+964 750 886 3907</a><a href="mailto:hello@barber.example">hello@barber.example</a></div>
     </div>
   </div>
 </section>
 </main>
 <!-- ٧) ژێرەوە: ماف و لینکێن یاسایی -->
-<footer><span>© <span id="year"></span> BARBER</span><span><a href="#" data-i18n="imprint">Imprint</a> · <a href="#" data-i18n="privacy">Privacy</a></span></footer>
+<footer><span>© <span id="year"></span> BARBER</span><span><a href="#home" data-i18n="imprint">Imprint</a> · <a href="#home" data-i18n="privacy">Privacy</a></span></footer>
 
 <!-- ======= JavaScript — ڕێزبەندی گرنگە! ======= -->
 <!-- ١) Three.js: کتێبخانەیا 3D (ژ ئینتەرنێتێ) -->

@@ -30,7 +30,7 @@ a{color:inherit}:focus-visible{outline:2px solid var(--ac2);outline-offset:3px}
 
 /* ========== ٤) بەشێ سەرەکی (hero) — پیتێن مەزنێ BARBER، سەرنڤیسا 'وردکاری'، دوگمەیێن ژێر ========== */
 .hero{padding:6.2rem 3vw 3rem;position:relative}
-.giant{display:flex;justify-content:center;font:400 min(31vw,27rem)/.82 var(--disp);letter-spacing:-.01em;text-transform:uppercase;direction:ltr}
+.giant{display:flex;width:100%;max-width:100%;justify-content:center;align-items:center;font:400 clamp(3.2rem,18vw,16rem)/.9 var(--disp);letter-spacing:-.025em;text-transform:uppercase;direction:ltr;white-space:nowrap;overflow:visible}
 .giant>span{display:block;background:linear-gradient(180deg,#fff 30%,#7d838c);-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
 .giant>span:nth-child(2){animation-delay:.08s}.giant>span:nth-child(3){animation-delay:.16s}.giant>span:nth-child(4){animation-delay:.24s}.giant>span:nth-child(5){animation-delay:.32s}.giant>span:nth-child(6){animation-delay:.4s}
 @keyframes rise{from{transform:translateY(40%);opacity:0}}
@@ -146,6 +146,37 @@ img,canvas,svg{max-width:100%}
 .legend .f{background:var(--s2);border:1px solid var(--ac)}.legend .b{background:repeating-linear-gradient(135deg,rgba(255,255,255,.25) 0 3px,transparent 3px 6px);border:1px dashed var(--mut)}
 .slots .empty{grid-column:1/-1;color:var(--mut)}
 
+
+/* Mobile-first layout corrections: prevent desktop-scale content and horizontal clipping */
+@media(max-width:760px){
+  html,body{width:100%;max-width:100%;overflow-x:clip}
+  .hero{width:100%;padding:5.8rem 1rem 2.2rem}
+  .giant{width:100%;font-size:clamp(3rem,17vw,7.5rem);letter-spacing:-.04em;justify-content:center}
+  .slot{flex-basis:.58em;width:.58em}
+  .hero-row{grid-template-columns:minmax(0,1fr);gap:1rem;padding-inline:0;margin-top:1.4rem}
+  .tag{font-size:clamp(2rem,9vw,3.2rem);overflow-wrap:anywhere}
+  .hr p{font-size:1rem}
+  .section{width:100%;padding:3.2rem 1rem}
+  .picker{width:100%;grid-template-columns:minmax(0,1fr);gap:1rem}
+  .list,.order{width:100%;min-width:0}
+  .list button{grid-template-columns:auto minmax(0,1fr) auto;min-width:0}
+  .list button strong{overflow-wrap:anywhere}
+  .order{padding:1rem;border-radius:20px}
+  .order input,.order select{min-width:0;max-width:100%}
+  .days{max-width:100%;overscroll-behavior-x:contain}
+  .slots{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}
+  .story ol,.story li,.vin,.vgrid{min-width:0;max-width:100%}
+  .visit{padding:0 1rem 2rem}
+  .vin{padding:1.5rem 1rem;border-radius:24px}
+  .vgrid{grid-template-columns:minmax(0,1fr);gap:.75rem}
+  .phone{font-size:clamp(1.25rem,6vw,1.7rem)}
+}
+@media(max-width:380px){
+  .giant{font-size:clamp(2.65rem,16vw,3.8rem)}
+  .nav{width:calc(100% - 16px)}
+  .section{padding-inline:.85rem}
+  .list button{padding:.8rem .75rem;gap:.55rem}
+}
 
 /* Accessibility and small-screen polish */
 .lang button[aria-pressed="true"]{background:var(--tx);color:var(--bg)}

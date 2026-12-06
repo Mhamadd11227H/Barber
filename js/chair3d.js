@@ -9,8 +9,18 @@
 
 (function(){
   const c=document.getElementById("c");if(!window.THREE||!c)return;
-  const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const R=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true});R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.setPixelRatio(Math.min(devicePixelRatio,2));
+  const still=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let R;
+  try {
+    R=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true,powerPreference:"low-power"});
+  } catch (error) {
+    console.warn("3D chair unavailable; the rest of the site will continue.", error);
+    c.hidden=true;
+    return;
+  }
+  R.outputEncoding=THREE.sRGBEncoding;
+  R.toneMapping=THREE.ACESFilmicToneMapping;
+  R.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));
   const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,80);cam.position.set(0,3.4,14);cam.lookAt(0,2.3,0);
   const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(30,32,16),new THREE.MeshBasicMaterial({color:0x222222,side:THREE.BackSide})));
   [[0,9,6,16,3],[-10,2,3,3,10],[10,0,-4,3,10],[0,-7,5,12,2]].forEach(([x,y,z,w,h])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({side:2}));m.material.color.setScalar(7);m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m);});
@@ -29,9 +39,29 @@
   add(rr(1.1,.7,.15,.07,.03),chrome,0,.7,2.05,-Math.PI/2);add(cyl(.07,.07,2),chrome,0,.95,1.15,Math.PI/2+.14);
   S.add(new THREE.AmbientLight(0xffffff,.3));const k=new THREE.DirectionalLight(0xffffff,1.3);k.position.set(3,6,7);S.add(k);
   const rim=new THREE.PointLight(0xff6a1a,30,30);rim.position.set(-5,3,-3);S.add(rim);
-  let mx=0,sx=0;addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;});
-  let lw=0,lh=0;function size(){const w=c.clientWidth,h=c.clientHeight;if(!w||!h||(w===lw&&h===lh))return;lw=w;lh=h;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
-  addEventListener("resize",size);size();const clock=new THREE.Clock();
-  (function loop(){requestAnimationFrame(loop);const t=still?0:clock.getElapsedTime();sx+=(mx-sx)*.05;
-    chair.rotation.y=-.5+Math.sin(t*.55)*.6+sx*.7;chair.position.y=Math.sin(t*.9)*.08;size();R.render(S,cam);})();
+  let mx=0,sx=0,frame=0;
+  const onPointerMove=e=>{mx=e.clientX/Math.max(window.innerWidth,1)-.5;};
+  window.addEventListener("pointermove",onPointerMove,{passive:true});
+  let lw=0,lh=0;
+  function size(){
+    const w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight);
+    if(w===lw&&h===lh)return;
+    lw=w;lh=h;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+  }
+  const resizeObserver = "ResizeObserver" in window ? new ResizeObserver(size) : null;
+  if(resizeObserver) resizeObserver.observe(c.parentElement);
+  window.addEventListener("resize",size,{passive:true});
+  size();
+  const clock=new THREE.Clock();
+  function loop(){
+    frame=requestAnimationFrame(loop);
+    if(document.hidden)return;
+    const elapsed=still?0:clock.getElapsedTime();
+    sx+=(mx-sx)*.05;
+    chair.rotation.y=-.5+Math.sin(elapsed*.55)*.6+sx*.7;
+    chair.position.y=still?0:Math.sin(elapsed*.9)*.08;
+    size();R.render(S,cam);
+  }
+  loop();
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelAnimationFrame(frame);else loop();});
 })();

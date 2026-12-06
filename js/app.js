@@ -1,96 +1,330 @@
-const KU_DAYS=["یەک","دوو","سێ","چار","پێنج","ئینی","شەم"]; // ناڤێن کورت یێن ڕۆژان ب بادینی (٠ = یەکشەمب)
-// ============================================================
-// app.js — مێشکێ وێبسایتی: هەلبژارتنا خزمەتان، گوهۆڕینا زمان، جهـ گرتن و ناردنا WhatsApp
-// ============================================================
+// BARBER booking application
+"use strict";
 
-// لیستا خزمەتان: [کلیلا ناڤی ژ translations.js ، بها ب یۆرۆ]. ل ڤێرە بها دهێتە گوهۆڕین یان خزمەتەکا نوی دهێتە زێدەکرن
-const SV=[["s1",25],["s2",30],["s3",18],["s4",30],["s5",18]];
-// گوهۆڕبار: زمانێ نوکە، خزمەتا کارا (ل کارتی)، و خزمەتێن هەلبژارتی (sel)
-let lang="ku",active=0,sel=new Set();
-try{lang=localStorage.getItem("lang")||"ku";}catch(e){}
-// $ = کورتکرنا getElementById ؛ t("کلید") = نڤیسینا کلیلی ب زمانێ نوکە دهێنیت
-const $=id=>document.getElementById(id), t=k=>T[lang][k];
+const KU_DAYS = ["یەک", "دوو", "سێ", "چار", "پێنج", "ئینی", "شەم"];
+const SERVICES = [["s1",25],["s2",30],["s3",18],["s4",30],["s5",18]];
+const BARBERS = ["Marco","Lukas","Aram"];
 
-// renderPicker: لیستا خزمەتان، کارتێ نیشاندانێ، داخوازی و کۆمێ گشتی ب نوی دکەتەڤە ڕا
-function renderPicker(){
-  $("list").innerHTML=SV.map(([k,p],i)=>`<li><button type="button" data-i="${i}" class="${sel.has(i)?"on":""}" aria-pressed="${sel.has(i)}"><span class="ck"></span><strong>${t(k)}</strong><em>€${p}</em></button></li>`).join("");
-  const [k,p]=SV[active]; $("dn").textContent="0"+(active+1); $("dt").textContent=t(k); $("dd").textContent=t(k+"d"); $("dp").textContent="€"+p;
-  const arr=[...sel].sort(); $("items").innerHTML=arr.length?arr.map(i=>`<li><span>${t(SV[i][0])}</span><b>€${SV[i][1]}</b></li>`).join(""):`<li class="empty">${t("empty")}</li>`;
-  $("total").textContent="€"+arr.reduce((s,i)=>s+SV[i][1],0);
+// Add your Firebase Realtime Database URL to enable shared bookings.
+// Keep the trailing slash optional. Empty means local demo mode (this browser only).
+const CONFIG = {
+  DATABASE_URL: "",
+  WHATSAPP: "9647508863907"
+};
+
+const $ = id => document.getElementById(id);
+const state = { lang: "ku", active: 0, selected: new Set(), booked: [], date: null, time: null };
+const t = key => (T[state.lang] && T[state.lang][key]) || T.en[key] || key;
+const dbBase = () => CONFIG.DATABASE_URL.replace(/\/+$/, "");
+const message = $("msg");
+
+try {
+  const savedLanguage = localStorage.getItem("lang");
+  if (savedLanguage && T[savedLanguage]) state.lang = savedLanguage;
+} catch (_) {}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[ch]);
 }
-// کلیک ل سەر خزمەتەکێ: دهێتە هەلبژارتن یان ژ هەلبژارتنێ دهێتە دەرئێخستن
-$("list").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;active=i;sel.has(i)?sel.delete(i):sel.add(i);renderPicker();});
-// ماوس ل سەر خزمەتەکێ (تنێ کۆمپیوتەر): کارتێ لایێ چەپێ وێ خزمەتێ نیشان ددەت
-$("list").addEventListener("mouseover",e=>{const b=e.target.closest("button");if(b&&+b.dataset.i!==active){active=+b.dataset.i;const [k,p]=SV[active];$("dn").textContent="0"+(active+1);$("dt").textContent=t(k);$("dd").textContent=t(k+"d");$("dp").textContent="€"+p;}});
 
-// setLang: زمانێ وێبسایتی دگوهۆڕیت. کوردی = ڕاست-بۆ-چەپ (rtl) ، ئینگلیزی/ئەلمانی = چەپ-بۆ-ڕاست (ltr)
-function setLang(l){
-  lang=l;const h=document.documentElement;h.lang=l;h.dir=l==="ku"?"rtl":"ltr";
-  document.querySelectorAll("[data-i18n]").forEach(el=>{const v=T[l][el.dataset.i18n];if(v)el.textContent=v;});
-  document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.lang===l));
-  const set=SV.map(([k])=>`<span>${t(k)}</span><i>✦</i>`).join(""); $("track").innerHTML=set.repeat(4);
-  renderPicker();try{renderSched();}catch(e){}try{localStorage.setItem("lang",l);}catch(e){}
+function renderPicker() {
+  $("list").innerHTML = SERVICES.map(([key, price], index) => `
+    <li><button type="button" data-index="${index}"
+      class="${state.selected.has(index) ? "on" : ""}"
+      aria-pressed="${state.selected.has(index)}">
+      <span class="ck" aria-hidden="true"></span>
+      <strong>${escapeHtml(t(key))}</strong><em>€${price}</em>
+    </button></li>`).join("");
+
+  const [key, price] = SERVICES[state.active];
+  $("dn").textContent = String(state.active + 1).padStart(2, "0");
+  $("dt").textContent = t(key);
+  $("dd").textContent = t(key + "d");
+  $("dp").textContent = `€${price}`;
+
+  const chosen = [...state.selected].sort((a,b) => a-b);
+  $("items").innerHTML = chosen.length
+    ? chosen.map(i => `<li><span>${escapeHtml(t(SERVICES[i][0]))}</span><b>€${SERVICES[i][1]}</b></li>`).join("")
+    : `<li class="empty">${escapeHtml(t("empty"))}</li>`;
+  $("total").textContent = `€${chosen.reduce((sum,i) => sum + SERVICES[i][1], 0)}`;
 }
-// دوگمەیێن زمانی (EN / DE / کوردی) کار دکەن
 
-document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));
+$("list").addEventListener("click", event => {
+  const button = event.target.closest("button[data-index]");
+  if (!button) return;
+  const index = Number(button.dataset.index);
+  state.active = index;
+  state.selected.has(index) ? state.selected.delete(index) : state.selected.add(index);
+  renderPicker();
+});
 
-// ---- جهـ گرتن و دەمێن ڤالا ----
-// دا دەمێن گرتی بۆ هەمی سەردانکەران دیار بن، لینکێ Firebase Realtime Database ل DB_URL دانە.
-// ئەگەر ڤالا بیت = دیمۆ: دەمێن گرتی تنێ د ڤی وێبگەڕێ دا دهێنە پاراستن.
-// WHATSAPP = ژمارا واتسئاپێ ب بێ + و ب بێ سفرا ئێکێ
-const CFG={DB_URL:"",WHATSAPP:"9647508863907"};
-// ناڤێن دەلاکان — دڤێت دەلاکەکێ زێدە بکەی؟ ل ڤێرە و ل <select> یا index.html زێدە بکە
-const BARBERS=["Marco","Lukas","Aram"];
-let booked=[],selDate=null,selTime=null;
-const msg=$("msg"),base=()=>CFG.DB_URL.replace(/\/$/,"");
-// loadBooked: دەمێن گرتی ژ Firebase (یان ژ localStorage) دخوینیت
-async function loadBooked(){try{if(CFG.DB_URL){const r=await fetch(base()+"/bookings.json");const d=await r.json();booked=d?Object.values(d):[];}
-  else booked=JSON.parse(localStorage.getItem("bk")||"[]");}catch(e){}}
-// saveBooking: جهـ گرتنەکا نوی دپارێزیت (تنێ ڕێکەفت، دەم، دەلاک — چ زانیاریێن کەسی ناهێنە پاراستن)
-async function saveBooking(b){try{if(CFG.DB_URL)await fetch(base()+"/bookings.json",{method:"POST",body:JSON.stringify(b)});
-  else{booked.push(b);localStorage.setItem("bk",JSON.stringify(booked));}}catch(e){}await loadBooked();renderSched();}
-// iso: ڕێکەفتێ دکەتە فۆرماتا ٢٠٢٦-١٢-٠٦ (ب ژمارێن لاتینی)
-const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-// times: دەمێن ڤالا یێن ڕۆژەکێ — یەکشەمب داخستی، شەمبی هەتا ١٧:٠٠، ڕۆژێن دی هەتا ١٩:٠٠ (هەر نیڤ سەعەتەکێ)
-function times(ds){const day=new Date(ds+"T00:00").getDay();if(day===0)return[];const end=day===6?17:19,a=[];
-  for(let h=9;h<end;h++)for(const m of["00","30"])a.push(String(h).padStart(2,"0")+":"+m);return a;}
-const barber=()=>$("order").barber.value;
-// busy: ئەرێ ئەڤ دەمە هاتیە گرتن؟ (ئەگەر هەمی دەلاک یان دەلاکێ هەلبژارتی مژویل بن)
-function busy(ds,tm){const rs=booked.filter(b=>b.date===ds&&b.time===tm);return rs.length>=BARBERS.length||(barber()!=="Any"&&rs.some(b=>b.barber===barber()));}
-// past: ئەرێ ئەڤ دەمە بوری؟   freeCount: چەند دەمێن ڤالا د ڕۆژەکێ دا مایینە
-const past=(ds,tm)=>new Date(ds+"T"+tm)<new Date();
-const freeCount=ds=>times(ds).filter(x=>!busy(ds,x)&&!past(ds,x)).length;
-// renderSched: ١٤ ڕۆژێن پێشەڕۆ و دەمێن وان دکێشیت (ڤالا / هاتیە گرتن / داخستی)
-function renderSched(){
-  const days=[];
-  for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()+i);days.push(d);}
-  if(!selDate||!days.some(d=>iso(d)===selDate)){const f=days.find(d=>d.getDay()!==0&&freeCount(iso(d))>0)||days[0];selDate=iso(f);}
-  $("days").innerHTML=days.map(d=>{const ds=iso(d),n=freeCount(ds),off=d.getDay()===0;const wd=lang==="ku"?KU_DAYS[d.getDay()]:d.toLocaleDateString(lang,{weekday:"short"});
-    return `<button type="button" class="day${ds===selDate?" on":""}" data-d="${ds}" ${off||!n?"disabled":""}><small>${wd}</small><b>${d.getDate()}</b><small>${off?t("closed"):n+" "+t("free")}</small></button>`;}).join("");
-  if(selTime&&(busy(selDate,selTime)||past(selDate,selTime)))selTime=null;
-  $("slots").innerHTML=times(selDate).map(x=>{const bz=busy(selDate,x),ps=past(selDate,x);
-    return `<button type="button" class="sl${x===selTime?" on":""}${bz?" busy":""}" data-t="${x}" ${bz||ps?"disabled":""}>${x}</button>`;}).join("")||`<p class="empty">${t("closed")}</p>`;
+$("list").addEventListener("pointerover", event => {
+  if (event.pointerType === "touch") return;
+  const button = event.target.closest("button[data-index]");
+  if (!button) return;
+  state.active = Number(button.dataset.index);
+  const [key, price] = SERVICES[state.active];
+  $("dn").textContent = String(state.active + 1).padStart(2, "0");
+  $("dt").textContent = t(key);
+  $("dd").textContent = t(key + "d");
+  $("dp").textContent = `€${price}`;
+});
+
+function setLanguage(language) {
+  if (!T[language]) return;
+  state.lang = language;
+  document.documentElement.lang = language;
+  document.documentElement.dir = language === "ku" ? "rtl" : "ltr";
+
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+    const translated = T[language][element.dataset.i18n];
+    if (translated !== undefined) element.textContent = translated;
+  });
+  document.querySelectorAll(".lang button").forEach(button => {
+    const active = button.dataset.lang === language;
+    button.classList.toggle("on", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+
+  const ticker = SERVICES.map(([key]) =>
+    `<span>${escapeHtml(t(key))}</span><i aria-hidden="true">✦</i>`).join("");
+  $("track").innerHTML = ticker.repeat(4);
+  renderPicker();
+  renderSchedule();
+  try { localStorage.setItem("lang", language); } catch (_) {}
 }
-// کلیک ل سەر ڕۆژەکێ یان دەمەکێ = هەلبژارتن
-$("days").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b)return;selDate=b.dataset.d;selTime=null;renderSched();});
-$("slots").addEventListener("click",e=>{const b=e.target.closest(".sl");if(!b||b.disabled)return;selTime=b.dataset.t;renderSched();});
-$("order").barber.addEventListener("change",renderSched);
-// summary: ڕستا نامەیا WhatsApp ێ ڕێک دکەت (خزمەت، ڕێکەفت، دەم، دەلاک، ناڤ، ژمارە)
-function summary(f){return `${t("wa")}: ${[...sel].sort().map(i=>t(SV[i][0])).join(", ")||"-"} | ${selDate} ${selTime||"-"} | ${f.barber.value} | ${f.name.value} | ${f.phone.value}`;}
-// ناردنا فۆرمێ: پشکنین (خزمەت، دەم، ناڤ، ژمارە) ← ڤەکرنا WhatsApp ێ ← پاراستنا دەمی ← پاقژکرنا فۆرمێ
-$("order").addEventListener("submit",async e=>{e.preventDefault();const f=e.target;
-  let bad=!sel.size||!selTime;
-  ["name","phone"].forEach(n=>{const x=!f[n].value.trim();f[n].classList.toggle("bad",x);if(x)bad=true;});
-  msg.className="msg "+(bad?"err":"ok");
-  if(bad){msg.textContent=t("err");return;}
-  if(busy(selDate,selTime)){msg.className="msg err";msg.textContent=t("taken");renderSched();return;}
-  const text=summary(f),ms=t("ok").replace("{n}",f.name.value).replace("{d}",selDate).replace("{t}",selTime);
-  window.open("https://wa.me/"+CFG.WHATSAPP+"?text="+encodeURIComponent(text),"_blank");
-  await saveBooking({date:selDate,time:selTime,barber:f.barber.value}); // only date, time and barber are stored, no personal data
-  msg.textContent=ms;sel.clear();f.reset();selTime=null;renderPicker();renderSched();});
-// دوگمەیا WhatsApp ێ: بێ جهـ گرتن، تنێ نامەیێ ڤەدکەت
-$("wa").addEventListener("click",()=>window.open("https://wa.me/"+CFG.WHATSAPP+"?text="+encodeURIComponent(summary($("order"))),"_blank"));
-// دەست پێکرن: دەمێن گرتی بخوینە، هەر ٣٠ چرکەیان نوی بکە، ساڵێ ل ژێرەوە بنڤیسە، زمانی دانە
-loadBooked().then(renderSched);setInterval(()=>loadBooked().then(renderSched),30000);
-$("year").textContent=new Date().getFullYear();setLang(lang);
+
+document.querySelectorAll(".lang button").forEach(button =>
+  button.addEventListener("click", () => setLanguage(button.dataset.lang)));
+
+function iso(date) {
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+}
+function times(dateString) {
+  if (!dateString) return [];
+  const weekday = new Date(`${dateString}T00:00:00`).getDay();
+  if (weekday === 0) return [];
+  const closingHour = weekday === 6 ? 17 : 19;
+  const result = [];
+  for (let hour = 9; hour < closingHour; hour++) {
+    for (const minute of ["00","30"]) result.push(`${String(hour).padStart(2,"0")}:${minute}`);
+  }
+  return result;
+}
+function isPast(dateString, timeString) {
+  return new Date(`${dateString}T${timeString}:00`) <= new Date();
+}
+function bookingsFor(dateString, timeString) {
+  return state.booked.filter(booking =>
+    booking.date === dateString && booking.time === timeString);
+}
+function isBusy(dateString, timeString, selectedBarber = $("order").elements.barber.value) {
+  const records = bookingsFor(dateString, timeString);
+  if (selectedBarber === "Any") return records.length >= BARBERS.length;
+  return records.some(record => record.barber === selectedBarber);
+}
+function availableBarber(dateString, timeString) {
+  const occupied = new Set(bookingsFor(dateString, timeString).map(record => record.barber));
+  return BARBERS.find(name => !occupied.has(name)) || null;
+}
+function freeCount(dateString) {
+  return times(dateString).filter(time => !isBusy(dateString,time) && !isPast(dateString,time)).length;
+}
+
+async function loadBookings() {
+  if (!CONFIG.DATABASE_URL) {
+    try {
+      state.booked = JSON.parse(localStorage.getItem("barber-bookings") || "[]");
+    } catch (_) {
+      state.booked = [];
+    }
+    return;
+  }
+  const response = await fetch(`${dbBase()}/bookings.json`, {cache:"no-store"});
+  if (!response.ok) throw new Error(`Booking data could not be loaded (${response.status}).`);
+  const data = await response.json();
+  state.booked = data ? Object.values(data) : [];
+}
+
+async function saveBooking(booking) {
+  if (!CONFIG.DATABASE_URL) {
+    state.booked.push(booking);
+    localStorage.setItem("barber-bookings", JSON.stringify(state.booked));
+    return;
+  }
+  const response = await fetch(`${dbBase()}/bookings.json`, {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify(booking)
+  });
+  if (!response.ok) throw new Error(`Booking could not be saved (${response.status}).`);
+  await loadBookings();
+}
+
+function renderSchedule() {
+  const dates = [];
+  for (let offset = 0; offset < 14; offset++) {
+    const date = new Date();
+    date.setHours(0,0,0,0);
+    date.setDate(date.getDate() + offset);
+    dates.push(date);
+  }
+
+  if (!state.date || !dates.some(date => iso(date) === state.date)) {
+    const firstAvailable = dates.find(date =>
+      date.getDay() !== 0 && freeCount(iso(date)) > 0);
+    state.date = iso(firstAvailable || dates[0]);
+  }
+
+  $("days").innerHTML = dates.map(date => {
+    const dateString = iso(date);
+    const count = freeCount(dateString);
+    const closed = date.getDay() === 0;
+    const weekday = state.lang === "ku"
+      ? KU_DAYS[date.getDay()]
+      : date.toLocaleDateString(state.lang === "de" ? "de-DE" : "en-US", {weekday:"short"});
+    const disabled = closed || count === 0;
+    return `<button type="button" class="day${dateString === state.date ? " on" : ""}"
+      data-date="${dateString}" ${disabled ? "disabled" : ""}
+      aria-pressed="${dateString === state.date}">
+      <small>${weekday}</small><b>${date.getDate()}</b>
+      <small>${closed ? escapeHtml(t("closed")) : `${count} ${escapeHtml(t("free"))}`}</small>
+    </button>`;
+  }).join("");
+
+  if (state.time && (isBusy(state.date,state.time) || isPast(state.date,state.time))) {
+    state.time = null;
+  }
+  const dayTimes = times(state.date);
+  $("slots").innerHTML = dayTimes.length
+    ? dayTimes.map(time => {
+        const busy = isBusy(state.date,time);
+        const past = isPast(state.date,time);
+        return `<button type="button" class="sl${time === state.time ? " on" : ""}${busy ? " busy" : ""}"
+          data-time="${time}" ${busy || past ? "disabled" : ""}
+          aria-pressed="${time === state.time}">${time}</button>`;
+      }).join("")
+    : `<p class="empty">${escapeHtml(t("closed"))}</p>`;
+}
+
+$("days").addEventListener("click", event => {
+  const button = event.target.closest("button[data-date]");
+  if (!button || button.disabled) return;
+  state.date = button.dataset.date;
+  state.time = null;
+  renderSchedule();
+});
+$("slots").addEventListener("click", event => {
+  const button = event.target.closest("button[data-time]");
+  if (!button || button.disabled) return;
+  state.time = button.dataset.time;
+  renderSchedule();
+});
+$("order").elements.barber.addEventListener("change", renderSchedule);
+
+function bookingSummary(form, barberName) {
+  const serviceNames = [...state.selected].sort((a,b) => a-b)
+    .map(index => t(SERVICES[index][0])).join(", ");
+  return `${t("wa")}: ${serviceNames} | ${state.date} ${state.time} | ${barberName} | ${form.elements.name.value.trim()} | ${form.elements.phone.value.trim()}`;
+}
+function openWhatsApp(text) {
+  const url = `https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(text)}`;
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+$("order").addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const name = form.elements.name.value.trim();
+  const phone = form.elements.phone.value.trim();
+  const phoneDigits = phone.replace(/[^\d]/g, "");
+  const invalidName = !name;
+  const invalidPhone = phoneDigits.length < 7;
+  form.elements.name.classList.toggle("bad", invalidName);
+  form.elements.phone.classList.toggle("bad", invalidPhone);
+
+  if (!state.selected.size || !state.date || !state.time || invalidName || invalidPhone) {
+    message.className = "msg err";
+    message.textContent = t("err");
+    return;
+  }
+
+  try {
+    await loadBookings();
+  } catch (error) {
+    console.error(error);
+    message.className = "msg err";
+    message.textContent = t("save_error") || "Could not check availability. Please try again.";
+    return;
+  }
+
+  if (isBusy(state.date,state.time) || isPast(state.date,state.time)) {
+    message.className = "msg err";
+    message.textContent = t("taken");
+    renderSchedule();
+    return;
+  }
+
+  const selectedBarber = form.elements.barber.value === "Any"
+    ? availableBarber(state.date,state.time)
+    : form.elements.barber.value;
+  if (!selectedBarber) {
+    message.className = "msg err";
+    message.textContent = t("taken");
+    renderSchedule();
+    return;
+  }
+
+  // Open a blank tab synchronously so mobile browsers do not block WhatsApp
+  // after the asynchronous database save.
+  const whatsappTab = window.open("about:blank", "_blank");
+  try {
+    await saveBooking({date:state.date,time:state.time,barber:selectedBarber});
+    const confirmation = t("ok")
+      .replace("{n}", name).replace("{d}", state.date).replace("{t}", state.time);
+    const whatsappUrl = `https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(bookingSummary(form, selectedBarber))}`;
+    if (whatsappTab) whatsappTab.location.href = whatsappUrl;
+    message.className = "msg ok";
+    message.textContent = confirmation;
+    state.selected.clear();
+    state.time = null;
+    form.reset();
+    renderPicker();
+    renderSchedule();
+  } catch (error) {
+    if (whatsappTab) whatsappTab.close();
+    console.error(error);
+    message.className = "msg err";
+    message.textContent = t("save_error") || "Your booking could not be saved. Please try again.";
+  }
+});
+
+$("wa").addEventListener("click", () => {
+  const form = $("order");
+  openWhatsApp(bookingSummary(form, form.elements.barber.value));
+});
+
+$("year").textContent = new Date().getFullYear();
+renderPicker();
+renderSchedule();
+setLanguage(state.lang);
+
+// Fetch existing reservations immediately; never wait for the 30-second refresh.
+loadBookings().then(renderSchedule).catch(error => {
+  console.error("Initial availability load failed:", error);
+  message.className = "msg err";
+  message.textContent = t("save_error") || "Could not load availability. Please try again.";
+});
+
+// Refresh availability while the page remains open.
+window.setInterval(async () => {
+  try { await loadBookings(); renderSchedule(); }
+  catch (error) { console.warn("Availability refresh failed:", error); }
+}, 30000);
+
+// Clear validation styling as the visitor edits the fields.
+["name","phone"].forEach(field => {
+  $("order").elements[field].addEventListener("input", event => event.currentTarget.classList.remove("bad"));
+});

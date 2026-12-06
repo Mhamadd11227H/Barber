@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!-- index.html — پێکهاتا وێبسایتی (هەیکەل): هەمی بەش، نڤیسین و دوگمە لڤێرە هاتینە ڕێزکرن.
+     شێوە د css/style.css دا یە ، نڤیسینێن زمانان د js/translations.js دا ، کار و فەرمان د js/app.js دا ، کورسیا 3D د js/chair3d.js دا -->
+<html lang="ku" dir="rtl">
+<head>
+<!-- ڕێکخستنێن بنەڕەت: کۆدکرنا نڤیسینێ (UTF-8) تا کوردی ڕاست دیار بیت -->
+<meta charset="UTF-8">
+<!-- ئەڤە گرنگە بۆ مۆبایل و ئایپاد: پانیا شاشەیێ وەردگریت، و viewport-fit بۆ ئایفۆنێن ب نۆچ -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D0F12">
+<title>BARBER — وردکاری یا دگوهۆڕیت</title>
+<!-- ئایکۆنا تابێ (✂️) -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✂️</text></svg>">
+<!-- فۆنتێن Google (Anton، Inter، Instrument Serif، Noto Kufi Arabic بۆ کوردی) -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<!-- فایلا شێوە و دیزاینێ -->
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- ١) ناڤبەرا سەری: لۆگۆ، لینکێن بەشان، دوگمەیێن زمان، و دوگمەیا جهـ بگرە -->
+<header class="nav">
+  <a class="logo" href="#home">✂ BARBER</a>
+  <nav class="links"><a href="#services" data-i18n="nav_services">Services</a><a href="#story" data-i18n="nav_story">Story</a><a href="#visit" data-i18n="nav_visit">Visit</a></nav>
+  <div class="lang"><button data-lang="en">EN</button><button data-lang="de">DE</button><button data-lang="ku">کوردی</button></div>
+  <a class="btn sm" href="#services" data-i18n="nav_book">Book</a>
+</header>
+
+<!-- ناڤەرۆکا سەرەکی یا وێبسایتی -->
+<main>
+<!-- ٢) هیرۆ: پیتێن مەزنێ BARBER (کورسیا 3D ل جهێ پیتا B دهێتە دانان)، سەرنڤیس و دوگمە -->
+<section class="hero" id="home">
+  <h1 class="giant" aria-label="BARBER"><span>B</span><span>A</span><span class="o">R</span><span class="slot"><canvas id="c" aria-hidden="true"></canvas></span><span>E</span><span>R</span></h1>
+  <div class="hero-row">
+    <h2 class="tag"><span data-i18n="hero_a">Precision that</span><em data-i18n="hero_b">transforms.</em></h2>
+    <div class="hr">
+      <p data-i18n="hero_lead">Modern cuts, shaped beards and hot-towel care for the way you want to look.</p>
+      <div class="actions"><a class="btn" href="#services" data-i18n="hero_cta">Book a chair</a><a class="btn ghost" href="#services" data-i18n="hero_cta2">See services</a></div>
+      <p class="dots" data-i18n="tag">Cut · Beard · Style</p>
+    </div>
+  </div>
+</section>
+
+<!-- ٣) خەتا ناڤێن خزمەتان یا دچیت (app.js پڕ دکەت) -->
+<div class="ticker" aria-hidden="true"><div class="track" id="track"></div></div>
+
+<!-- ٤) خزمەت و جهـ گرتن: لیستا خزمەتان + فۆرما داخوازیێ (دەلاک، ڕێکەفت، دەم، ناڤ، مۆبایل) -->
+<section class="section" id="services">
+  <h2 class="h" data-i18n="serv_title">Build your visit</h2>
+  <p class="hint" data-i18n="serv_hint">Tap the services you want. They are added to your order on the right.</p>
+  <div class="picker">
+    <!-- کارتێ نیشاندانا خزمەتێ (تنێ ل کۆمپیوتەر) -->
+    <aside class="disp" id="disp" aria-live="polite"><small id="dn"></small><h3 id="dt"></h3><p id="dd"></p><b id="dp"></b></aside>
+    <!-- لیستا خزمەتان — ب JavaScript دهێتە پڕکرن -->
+    <ul class="list" id="list"></ul>
+    <!-- فۆرما داخوازیێ -->
+    <form class="order" id="order" novalidate>
+      <h3 data-i18n="order_title">Your order</h3>
+      <ul id="items" class="items"></ul>
+      <p class="total"><span data-i18n="total">Total</span><b id="total">€0</b></p>
+      <label><span data-i18n="f_barber">Barber</span><select name="barber"><option value="Any" data-i18n="any">Anyone</option><option>Marco</option><option>Lukas</option><option>Aram</option></select></label>
+      <div class="pick"><span class="lab" data-i18n="f_date">Date</span><div class="days" id="days"></div></div>
+      <div class="pick"><span class="lab" data-i18n="f_time">Time</span><div class="slots" id="slots"></div>
+      <p class="legend"><i class="f"></i><span data-i18n="lg_free">Free</span><i class="b"></i><span data-i18n="lg_busy">Booked</span></p></div>
+      <label><span data-i18n="f_name">Name</span><input name="name" autocomplete="name"></label>
+      <label><span data-i18n="f_phone">Phone</span><input name="phone" type="tel" autocomplete="tel"></label>
+      <button class="btn full" type="submit" data-i18n="f_submit">Book now</button>
+      <button class="btn ghost dark full" type="button" id="wa">WhatsApp</button>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ٥) چیرۆکا مە: چار پێنگاڤ ژ سالێن جودا -->
+<section class="section story" id="story">
+  <h2 class="h" data-i18n="story_title">How we got here</h2>
+  <ol>
+    <li><b>01</b><div><h3 data-i18n="y1">The first chair</h3><p data-i18n="y1d">2012. One chair, one mirror and a waiting list from day one.</p></div></li>
+    <li><b>02</b><div><h3 data-i18n="y2">Precision fades</h3><p data-i18n="y2d">2015. We trained for the clean blend and never stopped.</p></div></li>
+    <li><b>03</b><div><h3 data-i18n="y3">The full house</h3><p data-i18n="y3d">2019. Three barbers, a bigger shop and regulars from every street.</p></div></li>
+    <li><b>04</b><div><h3 data-i18n="y4">Today</h3><p data-i18n="y4d">Calm chairs, sharp results and time for every client.</p></div></li>
+  </ol>
+</section>
+
+<!-- ٦) سەردانا مە: ناڤونیشان، دەمێن کارکرنێ، پەیوەندی (ژمارەیا مۆبایلێ و ئیمێل) -->
+<section class="visit" id="visit">
+  <div class="vin">
+    <h2 class="h" data-i18n="visit_title">Visit us</h2>
+    <div class="vgrid">
+      <div><h3 data-i18n="addr">Address</h3><p>Musterstraße 12<br>10115 Berlin</p></div>
+      <div><h3 data-i18n="hours">Opening hours</h3><p><span data-i18n="d1">Mon – Fri</span> 09:00–19:00<br><span data-i18n="d2">Saturday</span> 09:00–17:00<br><span data-i18n="d3">Sunday</span> <span data-i18n="closed">Closed</span></p></div>
+      <div><h3 data-i18n="contact">Contact</h3><a class="phone" href="tel:+9647508863907">+964 750 886 3907</a><a href="mailto:hello@barber.example">hello@barber.example</a></div>
+    </div>
+  </div>
+</section>
+</main>
+<!-- ٧) ژێرەوە: ماف و لینکێن یاسایی -->
+<footer><span>© <span id="year"></span> BARBER</span><span><a href="#" data-i18n="imprint">Imprint</a> · <a href="#" data-i18n="privacy">Privacy</a></span></footer>
+
+<!-- ======= JavaScript — ڕێزبەندی گرنگە! ======= -->
+<!-- ١) Three.js: کتێبخانەیا 3D (ژ ئینتەرنێتێ) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- ٢) هەمی نڤیسینێن زمانان -->
+<script src="js/translations.js"></script>
+<!-- ٣) کار و فەرمانێن سەرەکی -->
+<script src="js/app.js"></script>
+<!-- ٤) کورسیا 3D -->
+<script src="js/chair3d.js"></script>
+</body>
+</html>

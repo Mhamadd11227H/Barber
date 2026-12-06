@@ -22,7 +22,7 @@
 <!-- ١) ناڤبەرا سەری: لۆگۆ، لینکێن بەشان، دوگمەیێن زمان، و دوگمەیا جهـ بگرە -->
 <header class="nav">
   <a class="logo" href="#home">✂ BARBER</a>
-  <nav class="links"><a href="#services" data-i18n="nav_services">Services</a><a href="#story" data-i18n="nav_story">Story</a><a href="#visit" data-i18n="nav_visit">Visit</a></nav>
+  <nav class="links"><a href="#services" data-i18n="nav_services">Services</a><a href="#team" data-i18n="nav_team">Team</a><a href="#story" data-i18n="nav_story">Story</a><a href="#visit" data-i18n="nav_visit">Visit</a></nav>
   <div class="lang" role="group" aria-label="Language">
     <button type="button" data-lang="en" aria-label="English">EN</button>
     <button type="button" data-lang="de" aria-label="Deutsch">DE</button>
@@ -76,6 +76,16 @@
   </div>
 </section>
 
+<!-- دەلاکێن مە -->
+<section class="section" id="team">
+  <h2 class="h" data-i18n="team_title">Meet the barbers</h2>
+  <div class="team">
+    <article><span class="av" aria-hidden="true">M</span><h3>Marco</h3><p data-i18n="r1">Classic cuts &amp; scissor work</p></article>
+    <article><span class="av" aria-hidden="true">L</span><h3>Lukas</h3><p data-i18n="r2">Skin fades &amp; sharp lines</p></article>
+    <article><span class="av" aria-hidden="true">A</span><h3>Aram</h3><p data-i18n="r3">Beards &amp; hot-towel shaves</p></article>
+  </div>
+</section>
+
 <!-- ٥) چیرۆکا مە: چار پێنگاڤ ژ سالێن جودا -->
 <section class="section story" id="story">
   <h2 class="h" data-i18n="story_title">How we got here</h2>
@@ -85,6 +95,16 @@
     <li><b>03</b><div><h3 data-i18n="y3">The full house</h3><p data-i18n="y3d">2019. Three barbers, a bigger shop and regulars from every street.</p></div></li>
     <li><b>04</b><div><h3 data-i18n="y4">Today</h3><p data-i18n="y4d">Calm chairs, sharp results and time for every client.</p></div></li>
   </ol>
+</section>
+
+<!-- پرسیارێن ب دووپاتی -->
+<section class="section" id="faq">
+  <h2 class="h" data-i18n="faq_title">Good to know</h2>
+  <div class="faq">
+    <details><summary data-i18n="q1">Do I need an appointment?</summary><p data-i18n="a1">Walk-ins are welcome when a chair is free, but booking guarantees your time.</p></details>
+    <details><summary data-i18n="q2">How do I cancel or change?</summary><p data-i18n="a2">Send us a WhatsApp message as early as you can and we will move your time.</p></details>
+    <details><summary data-i18n="q3">Which payments do you accept?</summary><p data-i18n="a3">Cash and card.</p></details>
+  </div>
 </section>
 
 <!-- ٦) سەردانا مە: ناڤونیشان، دەمێن کارکرنێ، پەیوەندی (ژمارەیا مۆبایلێ و ئیمێل) -->
@@ -99,6 +119,7 @@
   </div>
 </section>
 </main>
+<a class="wafab" id="wafab" href="#" target="_blank" rel="noopener" data-i18n-label="wa_float" aria-label="WhatsApp"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.300 1.200-1.800 1.200-.5.100-1 .2-3.300-.7-2.800-1.200-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.900s.7-2 1-2.300c.2-.3.500-.3.700-.3h.5c.2 0 .4 0 .6.500l.8 2c.1.200.1.300 0 .5l-.3.400-.4.400c-.1.100-.3.300-.1.600.2.300.8 1.300 1.700 2.100 1.200 1 2.100 1.300 2.400 1.500.3.100.5.100.6-.1l.8-1c.2-.2.400-.2.600-.1l1.900.9c.3.100.5.200.5.300.1.200.1.800-.1 1.400z"/></svg></a>
 <!-- ٧) ژێرەوە: ماف و لینکێن یاسایی -->
 <footer><span>© <span id="year"></span> BARBER</span><span><a href="#home" data-i18n="imprint">Imprint</a> · <a href="#home" data-i18n="privacy">Privacy</a></span></footer>
 
@@ -108,6 +129,7 @@
 <!-- ٢) هەمی نڤیسینێن زمانان -->
 <script defer src="js/translations.js"></script>
 <!-- ٣) کار و فەرمانێن سەرەکی -->
+<script defer src="js/config.js"></script>
 <script defer src="js/app.js"></script>
 <!-- ٤) کورسیا 3D -->
 <script defer src="js/chair3d.js"></script>

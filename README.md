@@ -30,6 +30,8 @@ For shared live bookings, configure a Firebase Realtime Database URL and secure 
 
 ## Admin panel (`admin.html`)
 
+The admin panel speaks Kurdish (Badini), English and German. Use the EN / DE / کوردی buttons; the choice is shared with the public site. Texts live in `js/admin-i18n.js`. To block a slot, add a booking named `Closed` (or `Geschlossen` / `داخستی`); such entries are not counted as customers.
+
 Open `/admin.html`. The first visit asks you to create a PIN (stored hashed on that device only). The panel lists bookings with filters, calls/WhatsApps customers, deletes bookings, adds manual bookings or blocks a slot, closes whole days (holidays), changes the PIN and exports a CSV.
 
 - Without `DATABASE_URL` everything is demo-only in one browser.

@@ -2,8 +2,13 @@
   "rules": {
     ".read": false,
     ".write": false,
-    "bookings": { ".read": true, "$id": { ".write": "auth != null || !data.exists()" } },
-    "details":  { ".read": "auth != null", "$id": { ".write": "auth != null || !data.exists()" } },
+    "bookings": { ".read": true, "$id": {
+      ".write": "auth != null || !data.exists()",
+      ".validate": "newData.hasChildren(['date','time','barber']) && newData.child('date').isString() && newData.child('date').val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.child('time').isString() && newData.child('time').val().matches(/^[0-9]{2}:[0-9]{2}$/) && newData.child('barber').isString() && newData.child('barber').val().length <= 20",
+      "$other": { ".validate": false } } },
+    "details":  { ".read": "auth != null", "$id": {
+      ".write": "auth != null || !data.exists()",
+      ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 80" } },
     "closed":   { ".read": true, ".write": "auth != null" },
     "gallery":  { ".read": true, ".write": "auth != null" },
     "thumbs":   { ".read": true, ".write": "auth != null" },

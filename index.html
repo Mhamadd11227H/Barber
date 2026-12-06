@@ -8,6 +8,7 @@
 <!-- ئەڤە گرنگە بۆ مۆبایل و ئایپاد: پانیا شاشەیێ وەردگریت، و viewport-fit بۆ ئایفۆنێن ب نۆچ -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0D0F12">
+<meta name="description" content="BARBER — professional barber services and appointment booking.">
 <title>BARBER — وردکاری یا دگوهۆڕیت</title>
 <!-- ئایکۆنا تابێ (✂️) -->
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✂️</text></svg>">
@@ -22,7 +23,11 @@
 <header class="nav">
   <a class="logo" href="#home">✂ BARBER</a>
   <nav class="links"><a href="#services" data-i18n="nav_services">Services</a><a href="#story" data-i18n="nav_story">Story</a><a href="#visit" data-i18n="nav_visit">Visit</a></nav>
-  <div class="lang"><button data-lang="en">EN</button><button data-lang="de">DE</button><button data-lang="ku">کوردی</button></div>
+  <div class="lang" aria-label="Language">
+    <button type="button" data-lang="en" aria-label="English">EN</button>
+    <button type="button" data-lang="de" aria-label="Deutsch">DE</button>
+    <button type="button" data-lang="ku" aria-label="کوردی">کوردی</button>
+  </div>
   <a class="btn sm" href="#services" data-i18n="nav_book">Book</a>
 </header>
 
@@ -30,7 +35,7 @@
 <main>
 <!-- ٢) هیرۆ: پیتێن مەزنێ BARBER (کورسیا 3D ل جهێ پیتا B دهێتە دانان)، سەرنڤیس و دوگمە -->
 <section class="hero" id="home">
-  <h1 class="giant" aria-label="BARBER"><span>B</span><span>A</span><span class="o">R</span><span class="slot"><canvas id="c" aria-hidden="true"></canvas></span><span>E</span><span>R</span></h1>
+  <h1 class="giant" aria-label="BARBER"><span>B</span><span>A</span><span class="o">R</span><span class="slot" aria-hidden="true"><canvas id="c"></canvas></span><span>E</span><span>R</span></h1>
   <div class="hero-row">
     <h2 class="tag"><span data-i18n="hero_a">Precision that</span><em data-i18n="hero_b">transforms.</em></h2>
     <div class="hr">
@@ -62,8 +67,8 @@
       <div class="pick"><span class="lab" data-i18n="f_date">Date</span><div class="days" id="days"></div></div>
       <div class="pick"><span class="lab" data-i18n="f_time">Time</span><div class="slots" id="slots"></div>
       <p class="legend"><i class="f"></i><span data-i18n="lg_free">Free</span><i class="b"></i><span data-i18n="lg_busy">Booked</span></p></div>
-      <label><span data-i18n="f_name">Name</span><input name="name" autocomplete="name"></label>
-      <label><span data-i18n="f_phone">Phone</span><input name="phone" type="tel" autocomplete="tel"></label>
+      <label><span data-i18n="f_name">Name</span><input name="name" autocomplete="name" required maxlength="80"></label>
+      <label><span data-i18n="f_phone">Phone</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="25"></label>
       <button class="btn full" type="submit" data-i18n="f_submit">Book now</button>
       <button class="btn ghost dark full" type="button" id="wa">WhatsApp</button>
       <p class="msg" id="msg" role="status"></p>
@@ -99,12 +104,12 @@
 
 <!-- ======= JavaScript — ڕێزبەندی گرنگە! ======= -->
 <!-- ١) Three.js: کتێبخانەیا 3D (ژ ئینتەرنێتێ) -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- ٢) هەمی نڤیسینێن زمانان -->
-<script src="js/translations.js"></script>
+<script defer src="js/translations.js"></script>
 <!-- ٣) کار و فەرمانێن سەرەکی -->
-<script src="js/app.js"></script>
+<script defer src="js/app.js"></script>
 <!-- ٤) کورسیا 3D -->
-<script src="js/chair3d.js"></script>
+<script defer src="js/chair3d.js"></script>
 </body>
 </html>

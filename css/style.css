@@ -7,7 +7,11 @@
    --bg پاشخان، --ac ڕەنگێ پرتەقالی یێ سەرەکی، --disp فۆنتێ سەرنڤیسان، --body فۆنتێ نڤیسینێ ========== */
 :root{--bg:#0D0F12;--s1:#15181D;--s2:#1C2026;--tx:#F3F1EE;--mut:#9AA0A8;--ac:#FF7A1A;--ac2:#FFB066;--line:rgba(255,255,255,.09);--grad:linear-gradient(135deg,#FF7A1A,#FFB066);
 --disp:"Anton","Noto Kufi Arabic",Impact,sans-serif;--body:"Inter","Noto Kufi Arabic",system-ui,sans-serif;--mark:"Instrument Serif","Noto Kufi Arabic",serif}
-[lang=ku]{--disp:"Noto Kufi Arabic",sans-serif;--mark:"Noto Kufi Arabic",sans-serif}
+/* کوردی: پیتێن لاتینی (BARBER، ژمارە، €) ب Anton دمینن، و پیتێن کوردی دکەڤنە سەر Noto Kufi */
+[lang=ku]{--disp:"Anton","Noto Kufi Arabic",Impact,sans-serif;--mark:"Noto Kufi Arabic",sans-serif}
+[lang=ku] .h,[lang=ku] .tag,[lang=ku] .disp h3,[lang=ku] .order h3,[lang=ku] .story h3,[lang=ku] .logo{font-weight:700}
+[lang=ku] .tag em{font-style:normal}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
 
 /* ========== ٢) ڕێکخستنا بنەڕەت — پاقژکرنا مارجینان، فۆنتێ گشتی، پاشخانا ئاڤاکری و ڕەنگێ گرادیێنت ========== */
 *{box-sizing:border-box;margin:0;padding:0}
@@ -18,7 +22,7 @@ a{color:inherit}:focus-visible{outline:2px solid var(--ac2);outline-offset:3px}
 .gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* ========== ٣) ناڤبەرا سەری (nav) و دوگمەکان (.btn) — لۆگۆ، لینک، گوهۆڕینا زمان و دوگمەیا جهـ بگرە ========== */
-.nav{position:fixed;top:12px;left:50%;translate:-50% 0;z-index:50;width:min(94vw,1000px);display:flex;align-items:center;gap:1rem;padding:.5rem .55rem .5rem 1.3rem;background:rgba(21,24,29,.72);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:99px}
+.nav{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;translate:-50% 0;z-index:50;width:min(94vw,1000px);display:flex;align-items:center;gap:1rem;padding:.5rem;padding-inline:1.3rem .55rem;background:rgba(21,24,29,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:99px}
 .logo{font:400 1.35rem var(--disp);text-decoration:none;margin-inline-end:auto;letter-spacing:.04em}
 .links{display:flex;gap:1.6rem;font-weight:500;font-size:.92rem;color:var(--mut)}.links a{text-decoration:none;transition:color .2s}.links a:hover{color:var(--tx)}
 .lang{display:flex;background:rgba(255,255,255,.06);border-radius:99px;padding:3px}
@@ -30,7 +34,7 @@ a{color:inherit}:focus-visible{outline:2px solid var(--ac2);outline-offset:3px}
 
 /* ========== ٤) بەشێ سەرەکی (hero) — پیتێن مەزنێ BARBER، سەرنڤیسا 'وردکاری'، دوگمەیێن ژێر ========== */
 .hero{padding:6.2rem 3vw 3rem;position:relative}
-.giant{display:flex;width:100%;max-width:100%;justify-content:center;align-items:center;font:400 clamp(3.2rem,18vw,16rem)/.9 var(--disp);letter-spacing:-.025em;text-transform:uppercase;direction:ltr;white-space:nowrap;overflow:visible}
+.giant{font-family:"Anton",Impact,sans-serif;display:flex;width:100%;max-width:100%;justify-content:center;align-items:center;font:400 clamp(3.2rem,18vw,16rem)/.9 var(--disp);letter-spacing:-.025em;text-transform:uppercase;direction:ltr;white-space:nowrap;overflow:visible}
 .giant>span{display:block;background:linear-gradient(180deg,#fff 30%,#7d838c);-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
 .giant>span:nth-child(2){animation-delay:.08s}.giant>span:nth-child(3){animation-delay:.16s}.giant>span:nth-child(4){animation-delay:.24s}.giant>span:nth-child(5){animation-delay:.32s}.giant>span:nth-child(6){animation-delay:.4s}
 @keyframes rise{from{transform:translateY(40%);opacity:0}}
@@ -46,7 +50,7 @@ a{color:inherit}:focus-visible{outline:2px solid var(--ac2);outline-offset:3px}
 
 /* ========== ٥) نڤیسینا دچیت (ticker) — ئەو خەتا ناڤێ خزمەتان کو ب خۆ ڕادبیت و دچیت ========== */
 .ticker{overflow:hidden;direction:ltr;padding:1.1rem 0;white-space:nowrap;border-block:1px solid var(--line)}
-.track{display:inline-flex;gap:2.2rem;animation:tick 34s linear infinite;font:400 2.2rem var(--disp);text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35)}.track i{font-style:normal;-webkit-text-stroke:0;color:var(--ac)}
+.track{display:inline-flex;gap:2.2rem;padding-right:2.2rem;animation:tick 34s linear infinite;font:400 2.2rem var(--disp);text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35)}.track i{font-style:normal;-webkit-text-stroke:0;color:var(--ac)}
 @keyframes tick{to{transform:translateX(-50%)}}
 
 /* ========== ٦) پێکهاتێ بەشان (.section) و سەرنڤیسێن گشتی (.h) ========== */
@@ -59,13 +63,14 @@ a{color:inherit}:focus-visible{outline:2px solid var(--ac2);outline-offset:3px}
 .disp{background:radial-gradient(circle at 100% 0,rgba(255,122,26,.3),transparent 55%),var(--s1);border:1px solid var(--line);border-radius:28px;padding:2rem;min-height:460px;display:flex;flex-direction:column;position:sticky;top:90px}
 .disp small{color:var(--ac2);font-weight:600;letter-spacing:.12em}.disp h3{font:400 clamp(2.4rem,4.6vw,3.6rem)/1.02 var(--disp);text-transform:uppercase;margin:.7rem 0}[lang=ku] .disp h3{line-height:1.4;text-transform:none}
 .disp p{color:var(--mut)}.disp b{margin-top:auto;font:400 5.5rem/1 var(--disp);direction:ltr;text-align:start;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.list{list-style:none;display:grid;gap:.7rem}
+.list{list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem}
 .list button{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:center;text-align:start;font:inherit;color:var(--tx);background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:1.05rem 1.3rem;cursor:pointer;transition:.25s}
 .list button:hover{background:var(--s2);border-color:rgba(255,122,26,.5)}
 .list .ck{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);display:grid;place-items:center;font-size:.8rem;color:#1B0E03;transition:.25s}
 .list strong{font:600 1.08rem var(--body)}.list em{font:600 1.05rem var(--body);font-style:normal;color:var(--ac2);direction:ltr}
 .list .on{border-color:var(--ac);background:rgba(255,122,26,.1)}.list .on .ck{background:var(--grad);border-color:transparent}.list .on .ck::after{content:"✓"}
-.order{background:var(--s1);border:1px solid var(--line);border-radius:28px;padding:1.7rem;display:grid;gap:.95rem;position:sticky;top:90px}
+.order{background:var(--s1);border:1px solid var(--line);border-radius:28px;padding:1.7rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.95rem;position:sticky;top:90px}
+.order>*,.pick{min-width:0}
 .order h3{font:400 1.8rem var(--disp);text-transform:uppercase}[lang=ku] .order h3{text-transform:none}
 .items{list-style:none;min-height:2.4rem;border-bottom:1px solid var(--line);padding-bottom:.7rem}.items li{display:flex;justify-content:space-between;gap:1rem;padding:.2rem 0}.items .empty{color:var(--mut);font-size:.95rem}
 .total{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}.total b{font:400 2.4rem var(--disp);direction:ltr;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -87,6 +92,8 @@ a{color:inherit}:focus-visible{outline:2px solid var(--ac2);outline-offset:3px}
 .vgrid>div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:22px;padding:1.6rem}
 .vgrid h3{font:600 .82rem var(--body);color:var(--ac2);letter-spacing:.08em;margin-bottom:.6rem}
 .phone{display:block;font:400 2rem var(--disp);text-decoration:none;direction:ltr;text-align:start}
+[dir=rtl] .phone,[dir=rtl] .story li b{text-align:right}
+.vgrid a:not(.phone){display:block}
 footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding:1.5rem 5vw 2rem;font-size:.9rem;color:var(--mut)}
 
 /* ========== ١٠) ئەرێ ڕێک بیت ل سەر هەمی ئامیران؟ (Responsive) ==========
@@ -108,7 +115,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;paddin
 
 /* مۆبایلێن بچووک (iPhone و ئەندرۆید): ناڤبەر، دوگمە و کارتان بچووکتر دکەین دا ل شاشەیێ بچن */
 @media(max-width:560px){
-  .nav{gap:.5rem;padding:.4rem .4rem .4rem .9rem}
+  .nav{gap:.5rem;padding:.4rem;padding-inline:.9rem .4rem}
   .nav .btn.sm{display:none}              /* دوگمەیا جهـ بگرە ل هیرۆیێ ژی هەیە */
   .logo{font-size:1.1rem}
   .lang button{padding:.4rem .55rem}
@@ -149,9 +156,10 @@ img,canvas,svg{max-width:100%}
 
 /* Mobile-first layout corrections: prevent desktop-scale content and horizontal clipping */
 @media(max-width:760px){
-  html,body{width:100%;max-width:100%;overflow-x:clip}
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  @supports(overflow:clip){html,body{overflow-x:clip}}
   .hero{width:100%;padding:5.8rem 1rem 2.2rem}
-  .giant{width:100%;font-size:clamp(3rem,17vw,7.5rem);letter-spacing:-.04em;justify-content:center}
+  .giant{width:100%;font-size:min(22vw,8rem);letter-spacing:-.03em;justify-content:center}
   .slot{flex-basis:.58em;width:.58em}
   .hero-row{grid-template-columns:minmax(0,1fr);gap:1rem;padding-inline:0;margin-top:1.4rem}
   .tag{font-size:clamp(2rem,9vw,3.2rem);overflow-wrap:anywhere}
@@ -172,7 +180,6 @@ img,canvas,svg{max-width:100%}
   .phone{font-size:clamp(1.25rem,6vw,1.7rem)}
 }
 @media(max-width:380px){
-  .giant{font-size:clamp(2.65rem,16vw,3.8rem)}
   .nav{width:calc(100% - 16px)}
   .section{padding-inline:.85rem}
   .list button{padding:.8rem .75rem;gap:.55rem}
@@ -184,10 +191,8 @@ button:disabled{cursor:not-allowed}
 .order input{min-width:0}
 .order .msg{overflow-wrap:anywhere}
 @media(max-width:380px){
-  .nav{width:96vw}
   .logo{font-size:1rem}
   .lang button{padding:.35rem .42rem;font-size:.7rem}
-  .giant{font-size:29vw}
   .day{min-width:62px}
 }
 @media(prefers-reduced-motion:reduce){

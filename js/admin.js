@@ -43,7 +43,7 @@ async function signIn(email, password) {
 async function fresh() {
   const rt = sessionStorage.getItem("rt"); if (!rt || Date.now() < +sessionStorage.getItem("exp")) return;
   const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${CONFIG.FIREBASE_API_KEY}`, {method: "POST", headers: {"Content-Type": "application/x-www-form-urlencoded"}, body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(rt)}`});
-  const d = await r.json(); if (!r.ok) throw new Error("دانیشتن بدوماهیک هات. دووبارە بچە ژوور."); keep(d.id_token, d.refresh_token, d.expires_in);
+  const d = await r.json(); if (!r.ok) throw new Error(a("session_end")); keep(d.id_token, d.refresh_token, d.expires_in);
 }
 GS.before = fresh;
 const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -52,25 +52,25 @@ const slots = () => { const r = []; for (let h = 9; h < 19; h++) for (const m of
 let galSel = new Set(), galShown = 60, data = [], closed = [], gal = [], filter = {date: "", barber: ""};
 
 function loginFb() {
-  app.innerHTML = `<div class="box narrow"><h1 class="h">ئادمین</h1>${CONFIG.FIREBASE_API_KEY ? "" : `<p class="msg err">FIREBASE_API_KEY د js/config.js دا دانە.</p>`}
-    <input id="em" type="email" autocomplete="username" placeholder="ئیمەیل" aria-label="Email"><input id="pw" type="password" autocomplete="current-password" placeholder="پاسۆرد" aria-label="Password">
-    <button class="btn full" id="go">چوونە ژوور</button><p class="msg err" id="m"></p></div>`;
-  const go = async () => { try { await signIn($("#em").value.trim(), $("#pw").value); start(); } catch (e) { $("#m").textContent = "نەشیا بچیە ژوور: " + e.message; } };
+  app.innerHTML = `<div class="box narrow">${langBar()}<h1 class="h">${a("admin")}</h1>${CONFIG.FIREBASE_API_KEY ? "" : `<p class="msg err">${a("need_key")}</p>`}
+    <input id="em" type="email" autocomplete="username" placeholder=a("email") aria-label="Email"><input id="pw" type="password" autocomplete="current-password" placeholder=a("password") aria-label="Password">
+    <button class="btn full" id="go">${a("login")}</button><p class="msg err" id="m"></p></div>`;
+  const go = async () => { try { await signIn($("#em").value.trim(), $("#pw").value); start(); } catch (e) { $("#m").textContent = a("login_fail") + e.message; } };
   $("#go").onclick = go; $("#pw").onkeydown = e => e.key === "Enter" && go();
 }
 function login() {
   if (!local()) return loginFb();
   const has = !!localStorage.getItem("barber-pin");
-  app.innerHTML = `<div class="box narrow"><h1 class="h">${has ? "ئادمین" : "پینەکێ دروست بکە"}</h1>
-    <p class="hint">${has ? "پینا خۆ بنڤیسە." : "ئەڤ پینە تنێ ل ڤی ئامیری دهێتە پاراستن (٤ ژمارە یان زێدەتر)."}</p>
+  app.innerHTML = `<div class="box narrow">${langBar()}<h1 class="h">${has ? a("admin") : a("make_pin")}</h1>
+    <p class="hint">${has ? a("enter_pin") : a("pin_hint")}</p>
     <input id="pin" type="password" inputmode="numeric" autocomplete="${has ? "current-password" : "new-password"}" aria-label="PIN">
-    <button class="btn full" id="go">${has ? "چوونە ژوور" : "پاراستن و چوونە ژوور"}</button><p class="msg err" id="m"></p></div>`;
+    <button class="btn full" id="go">${has ? a("login") : a("save_login")}</button><p class="msg err" id="m"></p></div>`;
   const go = async () => {
     const v = $("#pin").value.trim(), m = $("#m");
-    if (v.length < 4) { m.textContent = "پین دڤێت ٤ ژمارە یان زێدەتر بیت."; return; }
+    if (v.length < 4) { m.textContent = a("pin_short"); return; }
     const h = await sha(v);
     if (!has) localStorage.setItem("barber-pin", h);
-    else if (h !== localStorage.getItem("barber-pin")) { m.textContent = "پین نە ڕاستە."; await new Promise(r => setTimeout(r, 1200)); return; }
+    else if (h !== localStorage.getItem("barber-pin")) { m.textContent = a("pin_wrong"); await new Promise(r => setTimeout(r, 1200)); return; }
     sessionStorage.setItem("adm", "1"); start();
   };
   $("#go").onclick = go; $("#pin").onkeydown = e => e.key === "Enter" && go();
@@ -79,67 +79,67 @@ function login() {
 async function start() {
   app.innerHTML = `<p class="hint">...</p>`;
   try { [data, closed, gal] = await Promise.all([all(), getClosed(), GS.list().catch(() => [])]); }
-  catch (e) { data = []; closed = []; render(`نەشیا زانیاریان بخوینیت (${e.message}). ئەگەر Firebase بکار دئینی، دووبارە بچە ژوور.`); return; }
+  catch (e) { data = []; closed = []; render(a("read_fail", {m: e.message})); return; }
   render();
 }
 
 function render(err = "") {
-  const today = iso(new Date()), up = data.filter(b => b.date >= today && b.name !== "داخستی");
+  const today = iso(new Date()), up = data.filter(b => b.date >= today && !isBlock(b));
   const rows = data.filter(b => (!filter.date || b.date === filter.date) && (!filter.barber || b.barber === filter.barber))
     .sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
   const wa = CONFIG.WHATSAPP;
   app.innerHTML = `
-  <header class="ah"><h1 class="h">ئادمین</h1><div><a class="btn ghost sm" href="index.html">وێبسایت</a> <button class="btn ghost sm" id="out">دەرکەفتن</button></div></header>
+  <header class="ah"><h1 class="h">${a("admin")}</h1><div>${langBar()} <a class="btn ghost sm" href="index.html">${a("site")}</a> <button class="btn ghost sm" id="out">${a("logout")}</button></div></header>
   ${err ? `<p class="msg err">${H(err)}</p>` : ""}
-  ${local() ? `<p class="note">دۆخێ demo: حجز تنێ ل ڤی وێبگەڕی دهێنە پاراستن. بۆ هەمی کەسان، DATABASE_URL د js/config.js دا دانە.</p>` : ""}
-  <div class="stats"><div><small>ئەمرۆ</small><b>${data.filter(b => b.date === today).length}</b></div>
-    <div><small>داهاتی</small><b>${up.length}</b></div>
-    <div><small>داهاتا چاڤەڕێکری</small><b>€${up.reduce((s,b) => s + (+b.total || 0), 0)}</b></div></div>
-  <section class="box"><h2>لیستا حجزان</h2>
-    <div class="bar"><input type="date" id="fd" value="${filter.date}" aria-label="بەروار"><select id="fb"><option value="">هەمی دەلاک</option>${BARBERS.map(b => `<option ${filter.barber === b ? "selected" : ""}>${b}</option>`).join("")}</select>
-    <button class="btn ghost sm" id="fc">پاقژکرن</button></div>
+  ${local() ? `<p class="note">${a("demo")}</p>` : ""}
+  <div class="stats"><div><small>${a("today")}</small><b>${data.filter(b => b.date === today && !isBlock(b)).length}</b></div>
+    <div><small>${a("upcoming")}</small><b>${up.length}</b></div>
+    <div><small>${a("expected")}</small><b>€${up.reduce((s,b) => s + (+b.total || 0), 0)}</b></div></div>
+  <section class="box"><h2>${a("bookings")}</h2>
+    <div class="bar"><input type="date" id="fd" value="${filter.date}" aria-label=a("date")><select id="fb"><option value="">${a("all_barbers")}</option>${BARBERS.map(b => `<option ${filter.barber === b ? "selected" : ""}>${b}</option>`).join("")}</select>
+    <button class="btn ghost sm" id="fc">${a("clear")}</button></div>
     <div class="rows">${rows.length ? rows.map(b => `<article class="row${b.date < today ? " old" : ""}"><div class="when" dir="ltr"><b>${H(b.time)}</b><small>${H(b.date)}</small></div>
-      <div class="who"><strong>${H(b.name || "—")}</strong><span>${H(b.services || "")}</span><small>${H(b.barber)}${b.total ? " · €" + H(b.total) : ""}</small></div>
+      <div class="who"><strong>${H(b.name || "—")}</strong><span>${H(svcText(b))}</span><small>${H(b.barber)}${b.total ? " · €" + H(b.total) : ""}</small></div>
       <div class="act">${b.phone ? `<a class="btn ghost sm" href="tel:${H(b.phone)}">☎</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/${H(String(b.phone).replace(/\D/g, ""))}">WA</a>` : ""}
-      <button class="btn ghost sm" data-del="${H(b.id)}" aria-label="ڕەشکرن">✕</button></div></article>`).join("") : `<p class="hint">چ حجز نینن.</p>`}</div></section>
-  <section class="box"><h2>حجزەکێ زێدە بکە / دەمەکی داخە</h2>
+      <button class="btn ghost sm" data-del="${H(b.id)}" aria-label=a("cancel_aria")>✕</button></div></article>`).join("") : `<p class="hint">${a("none")}</p>`}</div></section>
+  <section class="box"><h2>${a("add_title")}</h2>
     <form id="af" class="grid2"><input type="date" name="date" min="${today}" value="${today}" required><select name="time">${slots().map(t => `<option>${t}</option>`).join("")}</select>
-    <select name="barber">${BARBERS.map(b => `<option>${b}</option>`).join("")}</select><input name="name" placeholder="ناڤ (یان: داخستی)" maxlength="80" required>
-    <input name="phone" type="tel" placeholder="مۆبایل (ئارەزوومەندانە)" maxlength="25"><input name="services" placeholder="خزمەت (ئارەزوومەندانە)" maxlength="80">
-    <input name="total" type="number" min="0" placeholder="€ کۆم"><button class="btn" type="submit">زێدەکرن</button></form><p class="msg" id="am"></p></section>
-  <section class="box"><h2>گالێریا ستایلان</h2><p class="hint">دشێی چەندین وێنە ب جارەکێ هەلبژێری (٢٠٠، ٣٠٠، ٥٠٠ و زێدەتر). ئەگەر ناڤ نەنڤیسی، ناڤێ فایلی دهێتە بکارئینان. وێنە ب خۆ دهێنە بچووککرن.</p>
-    <form id="gf" class="grid2"><label class="full">وێنە (چەندان)<input type="file" name="img" accept="image/*" multiple required></label>
-    <input name="title" placeholder="ناڤێ ستایلی (ئارەزوومەندانە)" maxlength="60"><input name="price" type="number" min="0" placeholder="نرخ €">
-    <input class="full" name="desc" placeholder="پێناسە (ئارەزوومەندانە)" maxlength="160"><button class="btn" type="submit">دانانا وێنەیان</button></form>
+    <select name="barber">${BARBERS.map(b => `<option>${b}</option>`).join("")}</select><input name="name" placeholder=a("ph_name") maxlength="80" required>
+    <input name="phone" type="tel" placeholder=a("ph_phone") maxlength="25"><input name="services" placeholder=a("ph_serv") maxlength="80">
+    <input name="total" type="number" min="0" placeholder=a("ph_total")><button class="btn" type="submit">${a("add")}</button></form><p class="msg" id="am"></p></section>
+  <section class="box"><h2>${a("gal_title")}</h2><p class="hint">${a("gal_hint")}</p>
+    <form id="gf" class="grid2"><label class="full">${a("photos_many")}<input type="file" name="img" accept="image/*" multiple required></label>
+    <input name="title" placeholder=a("style_name") maxlength="60"><input name="price" type="number" min="0" placeholder=a("price")>
+    <input class="full" name="desc" placeholder=a("desc") maxlength="160"><button class="btn" type="submit">${a("upload")}</button></form>
     <progress id="gp" max="1" value="0" hidden></progress><p class="msg" id="gm"></p>
-    <div class="bar"><span class="hint">${gal.length} وێنە</span><button class="btn ghost sm" id="gds">ڕەشکرنا هەلبژارتیان (${galSel.size})</button><button class="btn ghost sm" id="gda"${gal.length ? "" : " disabled"}>ڕەشکرنا هەمیان</button></div>
-    <div class="gadm" id="gadm">${gal.slice(0, galShown).map(g => `<figure class="${galSel.has(g.id) ? "sel" : ""}"><label class="gck"><input type="checkbox" data-sel="${H(g.id)}" ${galSel.has(g.id) ? "checked" : ""} aria-label="هەلبژارتن"></label><img data-id="${H(g.id)}" alt="${H(g.title)}"><figcaption><strong>${H(g.title)}</strong><small dir="ltr">${g.price ? "€" + H(g.price) : ""}</small></figcaption><button class="btn ghost sm ed" data-gedit="${H(g.id)}" aria-label="دەستکاری">✎</button></figure>`).join("") || `<span class="hint">هێشتا چ وێنە نینن.</span>`}</div>
-    ${gal.length > galShown ? `<button class="btn ghost" id="gmore">زێدەتر (${gal.length - galShown})</button>` : ""}</section>
-  <section class="box"><h2>ڕۆژێن داخستی</h2><p class="hint">ڕۆژەکێ دیار بکە کو وێبسایت تێدا حجز نەوەرگریت (جەژن، مۆڵەت).</p>
-    <div class="bar"><input type="date" id="cd" min="${today}"><button class="btn sm" id="ca">داخستن</button></div>
-    <div class="chips">${closed.slice().sort().map(d => `<button class="chip" data-open="${H(d)}" dir="ltr">${H(d)} ✕</button>`).join("") || `<span class="hint">چ ڕۆژێن داخستی نینن.</span>`}</div></section>
-  <section class="box"><h2>ڕێکخستن</h2>
-    <div class="bar"><input id="np" type="password" inputmode="numeric" placeholder="پینا نوی" aria-label="پینا نوی"><button class="btn ghost sm" id="npb">گوهۆڕینا پینێ</button></div>
-    <button class="btn ghost" id="csv">دابەزاندنا CSV</button><p class="msg" id="sm"></p></section>`;
+    <div class="bar"><span class="hint">${a("n_photos", {n: gal.length})}</span><button class="btn ghost sm" id="gds">${a("del_sel", {n: galSel.size})}</button><button class="btn ghost sm" id="gda"${gal.length ? "" : " disabled"}>${a("del_all")}</button></div>
+    <div class="gadm" id="gadm">${gal.slice(0, galShown).map(g => `<figure class="${galSel.has(g.id) ? "sel" : ""}"><label class="gck"><input type="checkbox" data-sel="${H(g.id)}" ${galSel.has(g.id) ? "checked" : ""} aria-label=a("select_aria")></label><img data-id="${H(g.id)}" alt="${H(g.title)}"><figcaption><strong>${H(g.title)}</strong><small dir="ltr">${g.price ? "€" + H(g.price) : ""}</small></figcaption><button class="btn ghost sm ed" data-gedit="${H(g.id)}" aria-label=a("edit_aria")>✎</button></figure>`).join("") || `<span class="hint">${a("no_photos")}</span>`}</div>
+    ${gal.length > galShown ? `<button class="btn ghost" id="gmore">${a("more", {n: gal.length - galShown})}</button>` : ""}</section>
+  <section class="box"><h2>${a("closed_title")}</h2><p class="hint">${a("closed_hint")}</p>
+    <div class="bar"><input type="date" id="cd" min="${today}"><button class="btn sm" id="ca">${a("close_btn")}</button></div>
+    <div class="chips">${closed.slice().sort().map(d => `<button class="chip" data-open="${H(d)}" dir="ltr">${H(d)} ✕</button>`).join("") || `<span class="hint">${a("no_closed")}</span>`}</div></section>
+  <section class="box"><h2>${a("settings")}</h2>
+    <div class="bar"><input id="np" type="password" inputmode="numeric" placeholder=a("new_pin") aria-label=a("new_pin")><button class="btn ghost sm" id="npb">${a("change_pin")}</button></div>
+    <button class="btn ghost" id="csv">${a("csv")}</button><p class="msg" id="sm"></p></section>`;
   const msg = (id, t, ok = true) => { const e = $(id); e.className = "msg " + (ok ? "ok" : "err"); e.textContent = t; };
-  const redo = async fn => { try { await fn(); await start(); } catch (e) { render("هەلە: " + e.message); } };
+  const redo = async fn => { try { await fn(); await start(); } catch (e) { render(a("err_prefix") + e.message); } };
   $("#out").onclick = () => { ["adm","tok","rt","exp"].forEach(k => sessionStorage.removeItem(k)); login(); };
   $("#fd").onchange = e => { filter.date = e.target.value; render(); };
   $("#fb").onchange = e => { filter.barber = e.target.value; render(); };
   $("#fc").onclick = () => { filter = {date: "", barber: ""}; render(); };
-  app.querySelectorAll("[data-del]").forEach(b => b.onclick = () => confirm("ئەڤ حجزە ڕەش بکەم؟") && redo(() => del(b.dataset.del)));
+  app.querySelectorAll("[data-del]").forEach(b => b.onclick = () => confirm(a("confirm_del")) && redo(() => del(b.dataset.del)));
   $("#af").onsubmit = e => {
     e.preventDefault(); const f = new FormData(e.target), r = Object.fromEntries(f);
-    if (data.some(b => b.date === r.date && b.time === r.time && b.barber === r.barber)) return msg("#am", "ئەڤ دەمە بۆ ڤی دەلاکی هاتیە گرتن.", false);
+    if (data.some(b => b.date === r.date && b.time === r.time && b.barber === r.barber)) return msg("#am", a("slot_taken"), false);
     r.total = r.total ? +r.total : 0; r.created = new Date().toISOString();
     redo(() => add(r));
   };
   GS.lazy($("#gadm"));
-  app.querySelectorAll("[data-sel]").forEach(c => c.onchange = () => { c.checked ? galSel.add(c.dataset.sel) : galSel.delete(c.dataset.sel); c.closest("figure").classList.toggle("sel", c.checked); $("#gds").textContent = `ڕەشکرنا هەلبژارتیان (${galSel.size})`; });
+  app.querySelectorAll("[data-sel]").forEach(c => c.onchange = () => { c.checked ? galSel.add(c.dataset.sel) : galSel.delete(c.dataset.sel); c.closest("figure").classList.toggle("sel", c.checked); $("#gds").textContent = `${a("del_sel", {n: galSel.size})}`; });
   if ($("#gmore")) $("#gmore").onclick = () => { galShown += 60; render(); };
   app.querySelectorAll("[data-gedit]").forEach(b => b.onclick = () => {
-    const g = gal.find(x => x.id === b.dataset.gedit), title = prompt("ناڤێ ستایلی", g.title); if (title === null) return;
-    const price = prompt("نرخ €", g.price || 0); if (price === null) return;
+    const g = gal.find(x => x.id === b.dataset.gedit), title = prompt(a("style_prompt"), g.title); if (title === null) return;
+    const price = prompt(a("price"), g.price || 0); if (price === null) return;
     redo(() => GS.update(g.id, {title: title.trim().slice(0, 60) || g.title, price: +price || 0}));
   });
   const wipe = async ids => {
@@ -147,9 +147,9 @@ function render(err = "") {
     for (let i = 0; i < ids.length; i += 10) { await Promise.all(ids.slice(i, i + 10).map(id => GS.del(id))); done += Math.min(10, ids.length - i); m.className = "msg"; m.textContent = `${done}/${ids.length}`; }
     galSel.clear(); await start();
   };
-  const safe = fn => async () => { try { await fn(); } catch (err) { msg("#gm", "هەلە: " + err.message, false); } };
-  $("#gds").onclick = safe(async () => { if (galSel.size && confirm(`${galSel.size} وێنە ب تەواوی ڕەش بکەم؟ ناهێنە ڤەگەڕاندن.`)) await wipe([...galSel]); });
-  $("#gda").onclick = safe(async () => { if (confirm(`هەمی ${gal.length} وێنە ب تەواوی ڕەش بکەم؟`) && confirm("دووپاتکرن: ناهێنە ڤەگەڕاندن!")) await wipe(gal.map(g => g.id)); });
+  const safe = fn => async () => { try { await fn(); } catch (err) { msg("#gm", a("err_prefix") + err.message, false); } };
+  $("#gds").onclick = safe(async () => { if (galSel.size && confirm(`${a("confirm_del_sel", {n: galSel.size})}`)) await wipe([...galSel]); });
+  $("#gda").onclick = safe(async () => { if (confirm(`${a("confirm_del_all", {n: gal.length})}`) && confirm(a("confirm2"))) await wipe(gal.map(g => g.id)); });
   $("#gf").onsubmit = async e => {
     e.preventDefault(); const f = new FormData(e.target), files = [...e.target.img.files]; if (!files.length) return;
     const btn = e.target.querySelector("button"), bar = $("#gp"), title = f.get("title").trim(), price = f.get("price") ? +f.get("price") : 0, desc = f.get("desc").trim();
@@ -164,15 +164,20 @@ function render(err = "") {
       }
     };
     await Promise.all([worker(), worker(), worker()]); galShown = Math.max(galShown, 60); await start();
-    msg("#gm", `✓ ${ok}` + (fail ? ` · هەلە: ${fail} (${/quota/i.test(last.name + last.message) ? "جهێ پاراستنێ پڕ بوو" : last.message})` : ""), !fail);
+    msg("#gm", `✓ ${ok}` + (fail ? ` · ${a("err_prefix")}${fail} (${/quota/i.test(last.name + last.message) ? a("quota") : last.message})` : ""), !fail);
   };
   $("#ca").onclick = () => { const v = $("#cd").value; if (v && !closed.includes(v)) redo(() => setClosed([...closed, v])); };
   app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => redo(() => setClosed(closed.filter(d => d !== b.dataset.open))));
-  $("#npb").onclick = async () => { const v = $("#np").value.trim(); if (v.length < 4) return msg("#sm", "پین دڤێت ٤ ژمارە یان زێدەتر بیت.", false); localStorage.setItem("barber-pin", await sha(v)); $("#np").value = ""; msg("#sm", "پین هاتە گوهۆڕین."); };
+  $("#npb").onclick = async () => { const v = $("#np").value.trim(); if (v.length < 4) return msg("#sm", a("pin_short"), false); localStorage.setItem("barber-pin", await sha(v)); $("#np").value = ""; msg("#sm", a("pin_changed")); };
   $("#csv").onclick = () => {
     const cols = ["date","time","barber","name","phone","services","total"], esc = v => `"${String(v ?? "").replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`;
     const out = [cols.join(","), ...data.map(b => cols.map(c => esc(b[c])).join(","))].join("\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + out], {type: "text/csv"})); a.download = "bookings.csv"; a.click();
   };
 }
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-lang]"); if (!b || !A[b.dataset.lang]) return;
+  L = b.dataset.lang; try { localStorage.setItem("lang", L); } catch (_) {} applyLang();
+  sessionStorage.getItem("adm") ? render() : login();
+});
 sessionStorage.getItem("adm") ? start() : login();

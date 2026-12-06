@@ -71,6 +71,7 @@ function setLanguage(language) {
   if (!T[language]) return;
   state.lang = language;
   document.documentElement.lang = language;
+  if (T[language].doc_title) document.title = T[language].doc_title;
   document.documentElement.dir = language === "ku" ? "rtl" : "ltr";
 
   document.querySelectorAll("[data-i18n]").forEach(element => {
@@ -309,6 +310,7 @@ $("order").addEventListener("submit", async event => {
     await saveBooking({
       date:state.date, time:state.time, barber:selectedBarber, name, phone,
       services:[...state.selected].sort((a,b)=>a-b).map(i=>t(SERVICES[i][0])).join(", "),
+      svc:[...state.selected].sort((a,b)=>a-b).map(i=>SERVICES[i][0]).join(","),
       total:[...state.selected].reduce((s,i)=>s+SERVICES[i][1],0), created:new Date().toISOString()
     });
     const confirmation = t("ok")
